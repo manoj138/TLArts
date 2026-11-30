@@ -5,7 +5,6 @@ import {
   Link as LinkIcon,
   Sparkles,
   Check,
-  Copy,
   Trash2,
   ExternalLink,
   ShieldCheck,
@@ -310,7 +309,6 @@ export default function OwnerStudioPage() {
 
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [copiedCode, setCopiedCode] = useState(false);
   const [filterCat, setFilterCat] = useState('All');
 
   // Load inquiries from Live Backend API with IndexedDB fallback
@@ -529,26 +527,6 @@ export default function OwnerStudioPage() {
     setTimeout(() => {
       setSuccessMsg('');
     }, 4000);
-  };
-
-  const handleCopyCode = () => {
-    const snippet = {
-      id: editingId || `sketch-${Date.now()}`,
-      title: title || 'Artwork Title',
-      slug: (title || 'new-sketch').toLowerCase().replace(/\s+/g, '-'),
-      category,
-      medium,
-      dimensions,
-      year: `${new Date().getFullYear()}`,
-      description: description || 'Detailed sketch description...',
-      imageUrl: imageUrl.startsWith('data:') ? '/assets/sketches/your_image.jpg' : imageUrl,
-      instagramPostUrl: instagramPostUrl || 'https://www.instagram.com/artist_tushar_02/',
-      isFeatured
-    };
-
-    navigator.clipboard.writeText(JSON.stringify(snippet, null, 2));
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2500);
   };
 
   const displayedArtworks = artworks.filter(
@@ -1568,25 +1546,6 @@ export default function OwnerStudioPage() {
                         <span>Cancel Edit</span>
                       </button>
                     )}
-
-                    <button
-                      type="button"
-                      onClick={handleCopyCode}
-                      className="flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-xs px-5 py-3.5 rounded-xl transition-all cursor-pointer font-mono"
-                      title="Copy code snippet to paste into src/data/artworks.js"
-                    >
-                      {copiedCode ? (
-                        <>
-                          <Check size={16} className="text-emerald-400" />
-                          <span className="text-emerald-300 font-semibold">Code Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={16} />
-                          <span>Copy Code for artworks.js</span>
-                        </>
-                      )}
-                    </button>
                   </div>
                 </form>
               </div>
@@ -1671,7 +1630,7 @@ export default function OwnerStudioPage() {
                     ✦ Instant Publishing & Editing
                   </strong>
                   <p className="leading-relaxed">
-                    Changes take effect on your website immediately. To make custom additions permanent in the project source, click &ldquo;Copy Code for artworks.js&rdquo;.
+                    Changes are saved directly to your live MongoDB &amp; Cloudinary studio and appear on your website immediately.
                   </p>
                 </div>
               </div>
