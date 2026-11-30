@@ -12,6 +12,7 @@ import ArtworkModal from './components/ArtworkModal/ArtworkModal';
 import OwnerAuthModal from './components/OwnerPortal/OwnerAuthModal';
 import OwnerStudioPage from './components/OwnerPortal/OwnerStudioPage';
 import OwnerFloatingBar from './components/OwnerPortal/OwnerFloatingBar';
+import { NotificationProvider } from './context/NotificationContext';
 import { ArtworkProvider, useArtworks } from './context/ArtworkContext';
 import './App.css';
 
@@ -81,8 +82,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ArtworkProvider>
-      <AppContent />
-    </ArtworkProvider>
+    <NotificationProvider>
+      <ArtworkProvider>
+        <AppContent />
+      </ArtworkProvider>
+    </NotificationProvider>
   );
 }

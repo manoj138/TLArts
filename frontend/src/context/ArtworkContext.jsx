@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 import { ARTWORKS_DATA } from '../data/artworks';
 import { DEFAULT_VIDEOS } from '../data/videos';
 import { authApi, artworkApi, videoApi, getFullImageUrl } from '../api/apiClient';
+import { useNotification } from './notificationStore';
 
 const ArtworkContext = createContext();
 
@@ -14,6 +15,7 @@ const VIEW_KEY = 'tlarts_studio_view';
 const STUDIO_TAB_KEY = 'tlarts_studio_tab';
 
 export function ArtworkProvider({ children }) {
+  const notify = useNotification();
   const [artworks, setArtworks] = useState([]);
   const [videos, setVideos] = useState([]);
   const [isOwner, setIsOwner] = useState(() => localStorage.getItem(AUTH_KEY) === 'true');
@@ -190,10 +192,12 @@ export function ArtworkProvider({ children }) {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(STUDIO_TAB_KEY);
     setCurrentView('portfolio');
+    notify.info('Logged Out', 'Exited Owner Studio safely.');
   };
 
   // Add new artwork (supports File upload or direct image URL)
   const addArtwork = async (newArt, imageFile = null) => {
+    let backendError = '';
     try {
       const formData = new FormData();
       formData.append('title', newArt.title || 'Untitled Sketch');
@@ -219,13 +223,15 @@ export function ArtworkProvider({ children }) {
         const formatted = {
           ...created,
           id: created._id || created.id,
-          imageUrl: getFullImageUrl(created.imageUrl)
+          imageUrl: getFullImageUrl(created.imageUrl),
+          _cloudSaved: true
         };
         setArtworks((prev) => [formatted, ...prev]);
         return formatted;
       }
     } catch (e) {
-      console.warn('Backend artwork create failed, falling back to local memory:', e.message);
+      backendError = e.response?.data?.message || e.message || 'Backend error';
+      console.warn('Backend artwork create failed, falling back to local memory:', backendError);
     }
 
     // Local fallback
@@ -233,7 +239,9 @@ export function ArtworkProvider({ children }) {
       id: `sketch-${Date.now()}`,
       slug: (newArt.title || 'custom-sketch').toLowerCase().replace(/\s+/g, '-'),
       year: newArt.year || `${new Date().getFullYear()}`,
-      ...newArt
+      ...newArt,
+      _cloudSaved: false,
+      _error: backendError
     };
 
     setArtworks((prev) => {
@@ -247,6 +255,7 @@ export function ArtworkProvider({ children }) {
 
   // Update existing artwork
   const updateArtwork = async (id, updatedFields, newImageFile = null) => {
+    let backendError = '';
     try {
       const isMongoId = /^[0-9a-fA-F]{24}$/.test(id);
       if (isMongoId) {
@@ -265,21 +274,29 @@ export function ArtworkProvider({ children }) {
           const formatted = {
             ...updated,
             id: updated._id || updated.id,
-            imageUrl: getFullImageUrl(updated.imageUrl)
+            imageUrl: getFullImageUrl(updated.imageUrl),
+            _cloudSaved: true
           };
           setArtworks((prev) => prev.map((art) => (art.id === id ? formatted : art)));
           return formatted;
         }
       }
     } catch (e) {
-      console.warn('Backend artwork update failed, updating locally:', e.message);
+      backendError = e.response?.data?.message || e.message || 'Backend error';
+      console.warn('Backend artwork update failed, updating locally:', backendError);
     }
 
+    let localUpdated = null;
     setArtworks((prev) => {
-      const updated = prev.map((art) => (art.id === id ? { ...art, ...updatedFields } : art));
+      const updated = prev.map((art) => {
+        if (art.id !== id) return art;
+        localUpdated = { ...art, ...updatedFields, _cloudSaved: false, _error: backendError };
+        return localUpdated;
+      });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
       return updated;
     });
+    return localUpdated || { id, ...updatedFields, _cloudSaved: false, _error: backendError };
   };
 
   // Delete artwork
@@ -307,6 +324,7 @@ export function ArtworkProvider({ children }) {
 
   // Add new studio timelapse / reel video
   const addVideo = async (newVid, videoFile = null) => {
+    let backendError = '';
     try {
       const formData = new FormData();
       formData.append('title', newVid.title || 'Studio Timelapse');
@@ -327,18 +345,22 @@ export function ArtworkProvider({ children }) {
           ...created,
           id: created._id || created.id,
           videoUrl: getFullImageUrl(created.videoUrl),
-          thumbnailUrl: getFullImageUrl(created.thumbnailUrl)
+          thumbnailUrl: getFullImageUrl(created.thumbnailUrl),
+          _cloudSaved: true
         };
         setVideos((prev) => [formatted, ...prev]);
         return formatted;
       }
     } catch (e) {
-      console.warn('Backend video create failed, adding locally:', e.message);
+      backendError = e.response?.data?.message || e.message || 'Backend error';
+      console.warn('Backend video create failed, adding locally:', backendError);
     }
 
     const vidEntry = {
       id: `vid-${Date.now()}`,
-      ...newVid
+      ...newVid,
+      _cloudSaved: false,
+      _error: backendError
     };
     setVideos((prev) => {
       const updated = [vidEntry, ...prev];

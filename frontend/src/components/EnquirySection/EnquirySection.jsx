@@ -14,8 +14,10 @@ import InstagramIcon from '../common/InstagramIcon';
 import { ARTIST_INFO } from '../../data/artworks';
 import { saveInquiry } from '../../utils/inquiryStorage';
 import { inquiryApi } from '../../api/apiClient';
+import { useNotification } from '../../context/notificationStore';
 
 export default function EnquirySection() {
+  const notify = useNotification();
   const [formData, setFormData] = useState({
     name: '',
     contact: '',
@@ -46,12 +48,16 @@ export default function EnquirySection() {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setFileError('Please select a valid image file (JPG, PNG, WebP).');
+      const msg = 'Please select a valid image file (JPG, PNG, WebP).';
+      setFileError(msg);
+      notify.error('Unsupported File', msg);
       return;
     }
 
     if (file.size > 20 * 1024 * 1024) {
-      setFileError('Image file is too large (Maximum allowed size: 20MB).');
+      const msg = 'Image file is too large (Maximum allowed size: 20MB).';
+      setFileError(msg);
+      notify.error('File Too Large', msg);
       return;
     }
 
@@ -104,6 +110,7 @@ export default function EnquirySection() {
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
+      notify.error('Missing Details', 'Please enter your name and contact details.');
       return;
     }
 
@@ -145,6 +152,7 @@ export default function EnquirySection() {
       }
 
       setSubmitted(true);
+      notify.success('Commission Request Sent!', 'Launching WhatsApp chat with artist Tushar.');
 
       // 3. Immediately launch WhatsApp chat with Tushar
       try {
@@ -159,6 +167,7 @@ export default function EnquirySection() {
       console.error('Failed to save inquiry:', err);
       // Still show success to visitor so experience is uninterrupted
       setSubmitted(true);
+      notify.success('Commission Request Sent!', 'Launching WhatsApp chat with artist Tushar.');
       window.location.href = waUrl;
     } finally {
       setIsSubmitting(false);

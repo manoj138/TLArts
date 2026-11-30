@@ -3,9 +3,11 @@ import { Plus, X, Upload, Link as LinkIcon, Sparkles, Check, Copy, Trash2, Image
 import InstagramIcon from '../common/InstagramIcon';
 import PresetOrCustomSelect from './PresetOrCustomSelect';
 import { useArtworks } from '../../context/ArtworkContext';
+import { useNotification } from '../../context/notificationStore';
 import { ARTWORK_CATEGORIES, MEDIUM_OPTIONS, DIMENSION_OPTIONS } from '../../data/artworks';
 
 export default function AddArtworkModal() {
+  const notify = useNotification();
   const { isAddModalOpen, setIsAddModalOpen, addArtwork, artworks, deleteCustomArtwork } = useArtworks();
 
   const [activeTab, setActiveTab] = useState('add'); // 'add' or 'manage'
@@ -36,7 +38,9 @@ export default function AddArtworkModal() {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        setError('Image file is too large (max 5MB).');
+        const msg = 'Image file is too large (max 5MB).';
+        setError(msg);
+        notify.error('Image Too Large', msg);
         return;
       }
       setError('');
@@ -58,11 +62,15 @@ export default function AddArtworkModal() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!title.trim()) {
-      setError('Artwork Title is required.');
+      const msg = 'Artwork Title is required.';
+      setError(msg);
+      notify.error('Missing Title', msg);
       return;
     }
     if (!imageUrl.trim()) {
-      setError('Please provide an image (upload or enter URL).');
+      const msg = 'Please provide an image (upload or enter URL).';
+      setError(msg);
+      notify.error('Missing Image', msg);
       return;
     }
 
@@ -80,6 +88,7 @@ export default function AddArtworkModal() {
 
     addArtwork(newSketch);
     setSuccessMsg('Sketch successfully added to your portfolio!');
+    notify.success('Sketch Added!', `"${newSketch.title}" added to your portfolio.`);
 
     // Reset Form
     setTitle('');
@@ -117,6 +126,7 @@ export default function AddArtworkModal() {
     const code = generateSnippet();
     navigator.clipboard.writeText(code);
     setCopiedCode(true);
+    notify.info('Code Copied', 'Artwork JSON copied to clipboard.');
     setTimeout(() => setCopiedCode(false), 2500);
   };
 

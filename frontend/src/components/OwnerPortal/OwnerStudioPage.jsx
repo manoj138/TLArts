@@ -21,12 +21,13 @@ import {
   RotateCcw,
   Video as VideoIcon,
   Film,
-  Play
+  Loader2
 } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
 import DeleteConfirmModal from '../common/DeleteConfirmModal';
 import PresetOrCustomSelect from './PresetOrCustomSelect';
 import { useArtworks } from '../../context/ArtworkContext';
+import { useNotification } from '../../context/notificationStore';
 import { ARTWORK_CATEGORIES, MEDIUM_OPTIONS, DIMENSION_OPTIONS } from '../../data/artworks';
 import { getInquiries, updateInquiryStatus, deleteInquiry } from '../../utils/inquiryStorage';
 import { inquiryApi, getFullImageUrl } from '../../api/apiClient';
@@ -229,6 +230,7 @@ function InquiryCard({ inquiry, onStatusChange, onDelete, onImageClick }) {
 }
 
 export default function OwnerStudioPage() {
+  const notify = useNotification();
   const {
     artworks,
     videos = [],
@@ -240,7 +242,6 @@ export default function OwnerStudioPage() {
     deleteVideo,
     refreshVideos,
     refreshArtworks,
-    resetToDefaultArtworks,
     logoutOwner
   } = useArtworks();
 
@@ -309,6 +310,7 @@ export default function OwnerStudioPage() {
 
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [isPublishing, setIsPublishing] = useState(false);
   const [filterCat, setFilterCat] = useState('All');
 
   // Load inquiries from Live Backend API with IndexedDB fallback
@@ -355,8 +357,10 @@ export default function OwnerStudioPage() {
       setInquiries((prev) =>
         prev.map((inq) => (inq.id === id ? { ...inq, status: newStatus } : inq))
       );
+      notify.info('Order Status Updated', `Marked as "${newStatus}".`);
     } catch (e) {
       console.error('Failed to update status:', e);
+      notify.error('Update Failed', e.message || 'Could not update inquiry status.');
     }
   };
 
@@ -451,12 +455,23 @@ export default function OwnerStudioPage() {
 
   // Sync portfolio from live MongoDB database
   const handleSyncArtworks = async () => {
+    const toastId = notify.loading('Syncing Portfolio...', 'Fetching latest artworks from database.');
     try {
       await refreshArtworks();
       setSuccessMsg('Portfolio synced with live database.');
+      notify.update(toastId, {
+        type: 'success',
+        title: 'Portfolio Synced',
+        message: 'Artworks refreshed from live database.'
+      });
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch (err) {
       setError('Failed to sync with database: ' + err.message);
+      notify.update(toastId, {
+        type: 'error',
+        title: 'Sync Failed',
+        message: err.message
+      });
     }
   };
 
@@ -465,7 +480,9 @@ export default function OwnerStudioPage() {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 20 * 1024 * 1024) {
-        setError('Image file is too large (max 20MB).');
+        const msg = 'Image file is too large (max 20MB).';
+        setError(msg);
+        notify.error('Image Too Large', msg);
         return;
       }
       setError('');
@@ -486,14 +503,20 @@ export default function OwnerStudioPage() {
     setArtworkFile(null);
   };
 
-  const handlePublish = (e) => {
+  const handlePublish = async (e) => {
     e.preventDefault();
+    if (isPublishing) return;
+
     if (!title.trim()) {
-      setError('Artwork Title is required.');
+      const msg = 'Artwork Title is required.';
+      setError(msg);
+      notify.error('Missing Title', msg);
       return;
     }
     if (!imageUrl.trim()) {
-      setError('Please provide an artwork image (upload file or enter URL).');
+      const msg = 'Please provide an artwork image (upload file or enter URL).';
+      setError(msg);
+      notify.error('Missing Image', msg);
       return;
     }
 
@@ -512,21 +535,58 @@ export default function OwnerStudioPage() {
       year: `${new Date().getFullYear()}`
     };
 
-    if (editingId) {
-      updateArtwork(editingId, sketchData, artworkFile);
-      setSuccessMsg(`"${sketchData.title}" updated successfully!`);
-      setArtworkFile(null);
-      handleCancelEdit();
-    } else {
-      addArtwork(sketchData, artworkFile);
-      setSuccessMsg(`"${sketchData.title}" is now published live on your portfolio!`);
-      setArtworkFile(null);
-      handleCancelEdit();
-    }
+    const isEditing = Boolean(editingId);
+    setIsPublishing(true);
+    setError('');
+    const toastId = notify.loading(
+      isEditing ? 'Saving Changes...' : 'Publishing Sketch...',
+      isEditing ? `Updating "${sketchData.title}"...` : `Uploading "${sketchData.title}" to your live portfolio...`
+    );
 
-    setTimeout(() => {
-      setSuccessMsg('');
-    }, 4000);
+    try {
+      const saved = isEditing
+        ? await updateArtwork(editingId, sketchData, artworkFile)
+        : await addArtwork(sketchData, artworkFile);
+
+      if (saved?._cloudSaved) {
+        const doneMsg = isEditing
+          ? `"${sketchData.title}" updated successfully!`
+          : `"${sketchData.title}" is now published live on your portfolio!`;
+        setSuccessMsg(doneMsg);
+        notify.update(toastId, {
+          type: 'success',
+          title: isEditing ? 'Sketch Updated!' : 'Published Live!',
+          message: doneMsg
+        });
+      } else {
+        const warnMsg = saved?._error
+          ? `Saved locally (${saved._error}).`
+          : 'Backend unreachable; saved in local browser storage.';
+        setSuccessMsg(`"${sketchData.title}" saved locally.`);
+        notify.update(toastId, {
+          type: 'warning',
+          title: 'Saved Locally Only',
+          message: warnMsg,
+          duration: 5500
+        });
+      }
+
+      setArtworkFile(null);
+      handleCancelEdit();
+      setTimeout(() => {
+        setSuccessMsg('');
+      }, 4000);
+    } catch (err) {
+      const errMsg = err?.message || 'Failed to publish sketch.';
+      setError(errMsg);
+      notify.update(toastId, {
+        type: 'error',
+        title: 'Publish Failed',
+        message: errMsg
+      });
+    } finally {
+      setIsPublishing(false);
+    }
   };
 
   const displayedArtworks = artworks.filter(
@@ -538,7 +598,9 @@ export default function OwnerStudioPage() {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 100 * 1024 * 1024) {
-        setVideoErrorMsg('Video file is too large (maximum allowed size: 100MB).');
+        const msg = 'Video file is too large (maximum allowed size: 100MB).';
+        setVideoErrorMsg(msg);
+        notify.error('Video Too Large', msg);
         return;
       }
       setVideoErrorMsg('');
@@ -551,19 +613,29 @@ export default function OwnerStudioPage() {
   const handlePublishVideo = async (e) => {
     e.preventDefault();
     if (!videoTitle.trim()) {
-      setVideoErrorMsg('Video Title is required.');
+      const msg = 'Video Title is required.';
+      setVideoErrorMsg(msg);
+      notify.error('Missing Title', msg);
       return;
     }
     if (!selectedVideoFile && !videoUrlInput.trim()) {
-      setVideoErrorMsg('Please upload an MP4 video file or provide a video URL.');
+      const msg = 'Please upload an MP4 video file or provide a video URL.';
+      setVideoErrorMsg(msg);
+      notify.error('Missing Video', msg);
       return;
     }
 
     setVideoPublishing(true);
     setVideoErrorMsg('');
+    const publishedTitle = videoTitle.trim();
+    const toastId = notify.loading(
+      'Uploading Studio Video...',
+      `Processing "${publishedTitle}" — please wait...`
+    );
+
     try {
-      await addVideo({
-        title: videoTitle.trim(),
+      const saved = await addVideo({
+        title: publishedTitle,
         category: videoCategory,
         duration: videoDuration.trim() || '0:45',
         description: videoDescription.trim(),
@@ -571,7 +643,22 @@ export default function OwnerStudioPage() {
         instagramReelUrl: videoInstaUrl.trim()
       }, selectedVideoFile);
 
-      setSuccessMsg(`"${videoTitle}" video published live on website!`);
+      if (saved?._cloudSaved) {
+        notify.update(toastId, {
+          type: 'success',
+          title: 'Video Published Live!',
+          message: `"${publishedTitle}" is now live on your homepage.`
+        });
+      } else {
+        notify.update(toastId, {
+          type: 'warning',
+          title: 'Video Saved Locally',
+          message: saved?._error || 'Backend unreachable; saved in local cache.',
+          duration: 5500
+        });
+      }
+
+      setSuccessMsg(`"${publishedTitle}" video published live on website!`);
       setVideoTitle('');
       setVideoDuration('');
       setVideoDescription('');
@@ -582,6 +669,11 @@ export default function OwnerStudioPage() {
       setVideoInstaUrl('');
     } catch (err) {
       setVideoErrorMsg('Failed to publish video: ' + err.message);
+      notify.update(toastId, {
+        type: 'error',
+        title: 'Video Upload Failed',
+        message: err.message
+      });
     } finally {
       setVideoPublishing(false);
       setTimeout(() => setSuccessMsg(''), 4000);
@@ -619,9 +711,11 @@ export default function OwnerStudioPage() {
           handleCancelEdit();
         }
         setSuccessMsg(`"${itemName}" has been permanently deleted.`);
+        notify.success('Sketch Deleted', `"${itemName}" permanently removed.`);
       } else if (type === 'video') {
         await deleteVideo(id);
         setSuccessMsg(`Video "${itemName}" has been permanently deleted.`);
+        notify.success('Video Deleted', `"${itemName}" permanently removed.`);
       } else if (type === 'inquiry') {
         if (/^[0-9a-fA-F]{24}$/.test(id)) {
           await inquiryApi.delete(id);
@@ -630,13 +724,25 @@ export default function OwnerStudioPage() {
         }
         setInquiries((prev) => prev.filter((inq) => inq.id !== id));
         setSuccessMsg(`Commission order for "${itemName}" has been deleted.`);
+        notify.success('Order Deleted', `Removed inquiry for "${itemName}".`);
       }
       setTimeout(() => setSuccessMsg(''), 3500);
       setDeleteDialog((prev) => ({ ...prev, isOpen: false, isLoading: false }));
     } catch (err) {
       console.error('Failed to delete item:', err);
       setError(`Failed to delete: ${err.message || 'Unknown error'}`);
+      notify.error('Delete Failed', err.message || 'Could not delete item.');
       setDeleteDialog((prev) => ({ ...prev, isLoading: false }));
+    }
+  };
+
+  const handleToggleSold = async (art) => {
+    const res = await toggleSoldStatus(art.id, art.isSold);
+    if (res) {
+      notify.success(
+        !art.isSold ? 'Marked as Sold Out' : 'Marked as Available',
+        `"${art.title}" status updated.`
+      );
     }
   };
 
@@ -1520,9 +1626,15 @@ export default function OwnerStudioPage() {
                   <div className="flex flex-col sm:flex-row gap-4 pt-2">
                     <button
                       type="submit"
-                      className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#e8c985] to-[#c5a059] hover:from-[#f5dca2] hover:to-[#e8c985] text-black font-semibold text-sm py-3.5 rounded-xl shadow-xl shadow-[#c5a059]/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+                      disabled={isPublishing}
+                      className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#e8c985] to-[#c5a059] hover:from-[#f5dca2] hover:to-[#e8c985] text-black font-semibold text-sm py-3.5 rounded-xl shadow-xl shadow-[#c5a059]/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                     >
-                      {editingId ? (
+                      {isPublishing ? (
+                        <>
+                          <Loader2 size={18} className="animate-spin" />
+                          <span>{editingId ? 'Saving Changes...' : 'Uploading & Publishing...'}</span>
+                        </>
+                      ) : editingId ? (
                         <>
                           <Check size={18} />
                           <span>Save & Update Sketch</span>
@@ -1741,7 +1853,7 @@ export default function OwnerStudioPage() {
                         {art.isForSale && (
                           <button
                             type="button"
-                            onClick={() => toggleSoldStatus(art.id, art.isSold)}
+                            onClick={() => handleToggleSold(art)}
                             className={`text-[9px] font-mono px-1.5 py-0.5 rounded border transition-colors cursor-pointer ${
                               art.isSold
                                 ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'

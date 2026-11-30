@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { ShieldCheck, Lock, X, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useArtworks } from '../../context/ArtworkContext';
+import { useNotification } from '../../context/notificationStore';
 
 export default function OwnerAuthModal() {
+  const notify = useNotification();
   const { isAuthModalOpen, setIsAuthModalOpen, verifyPasscode } = useArtworks();
   const [passcode, setPasscode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -26,12 +28,16 @@ export default function OwnerAuthModal() {
       if (result && result.success) {
         setPasscode('');
         setError('');
+        notify.success('Studio Unlocked', 'Welcome back, Tushar!');
       } else {
-        setError(result?.error || 'Incorrect Passcode. Access Denied.');
+        const msg = result?.error || 'Incorrect Passcode. Access Denied.';
+        setError(msg);
+        notify.error('Access Denied', msg);
         triggerShake();
       }
-    } catch (err) {
+    } catch {
       setError('Authentication failed. Please try again.');
+      notify.error('Authentication Failed', 'Please check your passcode and try again.');
       triggerShake();
     } finally {
       setIsVerifying(false);
