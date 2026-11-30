@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
 import { AlertTriangle, Trash2, X, Loader2, ShieldAlert } from 'lucide-react';
+import ModalShell from './ModalShell';
 
 /**
  * DeleteConfirmModal
  * A luxury dark-themed confirmation modal for permanent deletion of artworks, videos, and inquiries.
- * Matches TLArts luxury aesthetic with animated danger badges, backdrop blur, and keyboard support.
  */
 export default function DeleteConfirmModal({
   isOpen,
@@ -17,42 +16,16 @@ export default function DeleteConfirmModal({
   isLoading = false,
   warningMessage = null,
 }) {
-  // ESC key to dismiss modal
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && !isLoading) {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    // Lock background scroll
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isOpen, isLoading, onClose]);
-
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md transition-all duration-300"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isLoading) {
-          onClose();
-        }
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="delete-dialog-title"
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      disableClose={isLoading}
+      zIndexClass="z-[100]"
+      backdropClassName="bg-black/80 backdrop-blur-md p-4 sm:p-6"
+      panelClassName="relative w-full max-w-md bg-[#0d0d14] border border-rose-500/25 rounded-2xl p-6 md:p-7 shadow-2xl shadow-rose-950/40 text-slate-200 overflow-hidden"
+      ariaLabelledBy="delete-dialog-title"
     >
-      <div className="relative w-full max-w-md bg-[#0d0d14] border border-rose-500/25 rounded-2xl p-6 md:p-7 shadow-2xl shadow-rose-950/40 text-slate-200 overflow-hidden transform transition-all duration-300 scale-100 animate-in fade-in zoom-in-95">
         {/* Subtle Top Red/Rose Glow Accent Line */}
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-rose-500 to-transparent" />
 
@@ -155,8 +128,7 @@ export default function DeleteConfirmModal({
             )}
           </button>
         </div>
-      </div>
-    </div>
+    </ModalShell>
   );
 }
 

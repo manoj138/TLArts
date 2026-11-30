@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ShieldCheck, Lock, X, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import ModalShell from '../common/ModalShell';
 import { useArtworks } from '../../context/ArtworkContext';
 import { useNotification } from '../../context/notificationStore';
 
@@ -56,18 +57,16 @@ export default function OwnerAuthModal() {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
-      onClick={handleClose}
-      role="dialog"
-      aria-modal="true"
+    <ModalShell
+      isOpen={isAuthModalOpen}
+      onClose={handleClose}
+      zIndexClass="z-[95]"
+      backdropClassName="bg-black/85 backdrop-blur-md p-4"
+      panelClassName={`relative bg-[#101018] border border-[#c5a059]/40 rounded-2xl max-w-md w-full p-8 shadow-2xl shadow-black text-left ${
+        shake ? 'animate-shake' : ''
+      }`}
+      ariaLabel="Owner Studio Access"
     >
-      <div
-        className={`relative bg-[#101018] border border-[#c5a059]/40 rounded-2xl max-w-md w-full p-8 shadow-2xl shadow-black text-left animate-in zoom-in-95 duration-200 ${
-          shake ? 'animate-shake' : ''
-        }`}
-        onClick={(e) => e.stopPropagation()}
-      >
         {/* Close Button */}
         <button
           type="button"
@@ -148,7 +147,6 @@ export default function OwnerAuthModal() {
             Tushar Arts — Authorized Studio Access Only
           </span>
         </div>
-      </div>
-    </div>
+    </ModalShell>
   );
 }

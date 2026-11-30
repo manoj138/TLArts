@@ -1,18 +1,15 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
-  Send,
   CheckCircle2,
   AlertCircle,
   HelpCircle,
-  MessageSquare,
-  Upload,
-  X,
-  Image as ImageIcon,
-  Check
+  MessageSquare
 } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
+import MediaDropzone from '../common/MediaDropzone';
 import { ARTIST_INFO } from '../../data/artworks';
 import { saveInquiry } from '../../utils/inquiryStorage';
+import { buildCommissionUrl } from '../../utils/whatsapp';
 import { inquiryApi } from '../../api/apiClient';
 import { useNotification } from '../../context/notificationStore';
 
@@ -32,7 +29,6 @@ export default function EnquirySection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
-  const fileInputRef = useRef(null);
 
   // Clean up object URL when component unmounts or file changes
   useEffect(() => {
@@ -43,31 +39,12 @@ export default function EnquirySection() {
     };
   }, [previewUrl]);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      const msg = 'Please select a valid image file (JPG, PNG, WebP).';
-      setFileError(msg);
-      notify.error('Unsupported File', msg);
-      return;
-    }
-
-    if (file.size > 20 * 1024 * 1024) {
-      const msg = 'Image file is too large (Maximum allowed size: 20MB).';
-      setFileError(msg);
-      notify.error('File Too Large', msg);
-      return;
-    }
-
+  const handleFileAccepted = (file) => {
     setFileError('');
     setSelectedFile(file);
 
-    // Create object URL for fast, zero-base64 preview
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    const objectUrl = URL.createObjectURL(file);
-    setPreviewUrl(objectUrl);
+    setPreviewUrl(URL.createObjectURL(file));
   };
 
   const handleRemoveFile = () => {
@@ -75,7 +52,6 @@ export default function EnquirySection() {
     setSelectedFile(null);
     setPreviewUrl(null);
     setFileError('');
-    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const validate = () => {
@@ -89,21 +65,7 @@ export default function EnquirySection() {
     return errs;
   };
 
-  const generateWhatsAppLink = () => {
-    const hasPhotoText = selectedFile
-      ? `\n📸 *Reference Photo:* _Yes, uploaded to website studio (${selectedFile.name})_`
-      : `\n📸 *Reference Photo:* _Sharing directly here in chat_`;
-
-    const notesText = formData.message?.trim()
-      ? `\n📝 *Client Notes:* _"${formData.message.trim()}"_`
-      : '';
-
-    const text = encodeURIComponent(
-      `🎨 *Tushar Arts — New Custom Sketch Commission* 🎨\n────────────────────────────\n👋 _Hello Tushar!_\n\nI just submitted a custom sketch commission request on your website:\n\n👤 *Client Name:* *${formData.name?.trim() || 'Art Lover'}*\n📞 *Contact / Phone:* _${formData.contact?.trim()}_\n🖼️ *Sketch Type:* *${formData.sketchType}*\n📐 *Requested Size:* *${formData.size}*${hasPhotoText}${notesText}\n\n────────────────────────────\nPlease share pricing quotation, slot availability, and delivery timeline.\n\n_Looking forward to your response!_ ✨`
-    );
-
-    return `https://wa.me/919673400446?text=${text}`;
-  };
+  const generateWhatsAppLink = () => buildCommissionUrl(formData, selectedFile);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -160,7 +122,7 @@ export default function EnquirySection() {
         if (!opened || opened.closed || typeof opened.closed === 'undefined') {
           window.location.href = waUrl;
         }
-      } catch (openErr) {
+      } catch {
         window.location.href = waUrl;
       }
     } catch (err) {
@@ -372,51 +334,22 @@ export default function EnquirySection() {
                     <span className="text-[10px] font-mono text-slate-500">Max 20MB</span>
                   </div>
 
-                  {!previewUrl ? (
-                    <label className="flex flex-col items-center justify-center border-2 border-dashed border-white/15 hover:border-[#c5a059]/50 rounded-xl p-5 cursor-pointer bg-[#181826] transition-all group">
-                      <Upload size={24} className="text-[#c5a059] group-hover:scale-110 transition-transform mb-1.5" />
-                      <span className="text-xs text-white font-medium">Click to Choose or Drag Photo Here</span>
-                      <span className="text-[10px] text-slate-500 mt-1">Supports High-Resolution JPG, PNG, WebP</span>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="hidden"
-                      />
-                    </label>
-                  ) : (
-                    <div className="flex items-center justify-between gap-3 p-3 bg-[#181826] border border-[#c5a059]/30 rounded-xl min-w-0">
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <img
-                          src={previewUrl}
-                          alt="Preview"
-                          className="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg border border-white/20 shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
-                            <Check size={14} className="shrink-0" />
-                            <span>Photo Selected</span>
-                          </div>
-                          <span className="text-[11px] text-slate-300 font-mono block truncate">
-                            {selectedFile?.name}
-                          </span>
-                          <span className="text-[10px] text-slate-500 font-mono">
-                            {(selectedFile?.size / (1024 * 1024)).toFixed(2)} MB
-                          </span>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={handleRemoveFile}
-                        className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
-                        title="Remove photo"
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  )}
+                  <MediaDropzone
+                    accept="image/*"
+                    maxSizeMB={20}
+                    title="Click to Choose or Drag Photo Here"
+                    subtitle="Supports High-Resolution JPG, PNG, WebP"
+                    selectedFile={selectedFile}
+                    previewUrl={previewUrl}
+                    previewLabel="Photo Selected"
+                    showImagePreview
+                    onFileAccepted={handleFileAccepted}
+                    onClear={handleRemoveFile}
+                    onValidationError={(msg) => {
+                      setFileError(msg);
+                      notify.error('Invalid Photo', msg);
+                    }}
+                  />
 
                   {fileError && (
                     <span className="flex items-center gap-1 text-xs text-rose-400 mt-1">

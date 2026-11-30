@@ -1,4 +1,5 @@
 import { PenTool, Compass, Layers, Sparkles, CheckCircle2 } from 'lucide-react';
+import SectionHeader from '../common/SectionHeader';
 import { CREATIVE_STEPS } from '../../data/artworks';
 
 const STEP_ICONS = [
@@ -13,17 +14,12 @@ export default function CreativeProcess() {
   return (
     <section id="process" className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-[#0b0b10] border-t border-white/5">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-10 sm:mb-14 md:mb-16">
-          <span className="inline-block font-['Space_Grotesk',monospace] text-xs tracking-widest text-[#c5a059] bg-[#c5a059]/10 border border-[#c5a059]/30 px-4 py-1.5 rounded-full mb-3 uppercase">
-            THE ARTISTIC DISCIPLINE
-          </span>
-          <h2 className="font-['Bebas_Neue',sans-serif] text-4xl sm:text-5xl md:text-7xl tracking-wider text-white leading-none mb-3">
-            THE CREATIVE <span className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] bg-clip-text text-transparent">PROCESS</span>
-          </h2>
-          <p className="font-['Cinzel',serif] text-sm sm:text-base md:text-lg italic text-slate-400 max-w-xl mx-auto">
-            Behind every realistic sketch lies 20+ hours of patient graphite layering, measurement, and precision craftsmanship.
-          </p>
-        </div>
+        <SectionHeader
+          badge="THE ARTISTIC DISCIPLINE"
+          title="THE CREATIVE"
+          highlightText="PROCESS"
+          subtitle="Behind every realistic sketch lies 20+ hours of patient graphite layering, measurement, and precision craftsmanship."
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-6">
           {CREATIVE_STEPS.map((step, idx) => (

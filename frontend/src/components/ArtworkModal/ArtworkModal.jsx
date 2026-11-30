@@ -1,39 +1,20 @@
-import { useEffect } from 'react';
 import { X, ExternalLink, Calendar, Maximize2, Tag, MessageSquare, ShieldCheck, Package, Truck, Sparkles } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
+import ModalShell from '../common/ModalShell';
+import { buildArtworkBuyUrl } from '../../utils/whatsapp';
 
 export default function ArtworkModal({ artwork, onClose }) {
-  // Handle ESC key press to close modal
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
-
   if (!artwork) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-6 md:p-8 animate-in fade-in duration-200"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-artwork-title"
+    <ModalShell
+      isOpen={Boolean(artwork)}
+      onClose={onClose}
+      zIndexClass="z-[90]"
+      backdropClassName="bg-black/85 backdrop-blur-md p-2.5 sm:p-6 md:p-8"
+      panelClassName="relative bg-[#101017] border border-[#c5a059]/30 rounded-2xl max-w-4xl w-full max-h-[92dvh] overflow-y-auto shadow-2xl shadow-black"
+      ariaLabelledBy="modal-artwork-title"
     >
-      <div
-        className="relative bg-[#101017] border border-[#c5a059]/30 rounded-2xl max-w-4xl w-full max-h-[92dvh] overflow-y-auto shadow-2xl shadow-black animate-in zoom-in-95 duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
         {/* Sticky Close Button so it stays reachable while scrolling on mobile */}
         <div className="sticky top-0 z-30 flex justify-end p-3 pb-0 pointer-events-none">
           <button
@@ -130,9 +111,7 @@ export default function ArtworkModal({ artwork, onClose }) {
                 {!artwork.isSold ? (
                   <>
                     <a
-                      href={`https://wa.me/919673400446?text=${encodeURIComponent(
-                        `🎨 *Tushar Arts — Original Artwork Purchase Inquiry*\n\nHello Tushar! I would like to purchase your authentic original artwork:\n\n• *Artwork Title:* "${artwork.title}"\n• *Medium:* ${artwork.medium}\n• *Dimensions:* ${artwork.dimensions}\n• *Listed Price:* ₹${(artwork.price || 0).toLocaleString('en-IN')}\n\nPlease share availability status, courier packaging details, and UPI/Bank payment methods.`
-                      )}`}
+                      href={buildArtworkBuyUrl(artwork, { detailed: true })}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full flex items-center justify-center gap-2.5 bg-gradient-to-r from-[#25D366] to-[#128C7E] hover:from-[#2bf376] hover:to-[#25D366] text-white font-semibold text-xs md:text-sm py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-950/40 transition-all duration-200 cursor-pointer group"
@@ -203,7 +182,6 @@ export default function ArtworkModal({ artwork, onClose }) {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+    </ModalShell>
   );
 }

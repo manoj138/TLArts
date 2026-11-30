@@ -1,7 +1,10 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Search, Filter, Eye, X, MessageCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
+import SectionHeader from '../common/SectionHeader';
+import EmptyStateCard from '../common/EmptyStateCard';
 import { ARTWORK_CATEGORIES } from '../../data/artworks';
+import { buildArtworkBuyUrl } from '../../utils/whatsapp';
 import { useArtworks } from '../../context/ArtworkContext';
 
 export default function SketchGallery({ onSelectArtwork }) {
@@ -55,18 +58,12 @@ export default function SketchGallery({ onSelectArtwork }) {
   return (
     <section id="gallery" className="py-16 sm:py-24 md:py-28 px-4 sm:px-6 md:px-12 bg-[#08080c] border-t border-white/5">
       <div className="max-w-7xl mx-auto">
-        {/* Gallery Header */}
-        <div className="text-center mb-10 sm:mb-14 md:mb-16">
-          <span className="inline-block font-['Space_Grotesk',monospace] text-xs tracking-widest text-[#c5a059] bg-[#c5a059]/10 border border-[#c5a059]/30 px-4 py-1.5 rounded-full mb-3 uppercase">
-            THE COMPLETE COLLECTION
-          </span>
-          <h2 className="font-['Bebas_Neue',sans-serif] text-4xl sm:text-5xl md:text-7xl tracking-wider text-white leading-none mb-3">
-            SKETCH <span className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] bg-clip-text text-transparent">GALLERY</span>
-          </h2>
-          <p className="font-['Cinzel',serif] text-sm sm:text-base md:text-lg italic text-slate-400 max-w-xl mx-auto">
-            Explore authentic graphite and charcoal studies. Click any sketch to view archival details and direct Instagram post.
-          </p>
-        </div>
+        <SectionHeader
+          badge="THE COMPLETE COLLECTION"
+          title="SKETCH"
+          highlightText="GALLERY"
+          subtitle="Explore authentic graphite and charcoal studies. Click any sketch to view archival details and direct Instagram post."
+        />
 
         {/* Unified Single-Row Filter & Search Toolbar */}
         <div className="bg-[#0f0f17]/90 border border-white/10 rounded-2xl p-2 sm:p-2.5 mb-6 sm:mb-8 flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-3 shadow-xl shadow-black/40">
@@ -215,9 +212,7 @@ export default function SketchGallery({ onSelectArtwork }) {
                     {art.isForSale ? (
                       !art.isSold ? (
                         <a
-                          href={`https://wa.me/919673400446?text=${encodeURIComponent(
-                            `🎨 *Tushar Arts Inquiry*\nHello Tushar! I want to purchase your original sketch "${art.title}" (₹${(art.price || 0).toLocaleString('en-IN')}). Please share payment & shipping details.`
-                          )}`}
+                          href={buildArtworkBuyUrl(art, { detailed: false })}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex-1 min-w-0 flex items-center justify-center gap-1.5 bg-emerald-500/15 hover:bg-[#25D366] text-emerald-300 hover:text-white border border-emerald-500/40 hover:border-[#25D366] py-1.5 sm:py-2 px-2 rounded-lg text-[10px] sm:text-xs font-mono font-semibold transition-all duration-200 shadow-sm whitespace-nowrap"
@@ -257,49 +252,35 @@ export default function SketchGallery({ onSelectArtwork }) {
             ))}
           </div>
         ) : artworks.length === 0 ? (
-          /* Empty Studio Archive State */
-          <div className="text-center py-20 px-6 bg-[#12121a]/60 border border-dashed border-[#c5a059]/25 rounded-2xl max-w-lg mx-auto space-y-4">
-            <div className="w-14 h-14 rounded-full bg-[#c5a059]/10 text-[#c5a059] flex items-center justify-center mx-auto">
-              <Eye size={24} />
-            </div>
-            <div>
-              <h3 className="font-['Bebas_Neue',sans-serif] text-3xl text-white tracking-wide mb-1">
-                Studio Archive Updating
-              </h3>
-              <p className="text-sm text-slate-400 leading-relaxed max-w-md mx-auto">
-                Tushar Lohar is currently curating original handmade sketches for the online gallery. You can commission a custom portrait or explore daily works on Instagram.
-              </p>
-            </div>
-            <div className="flex items-center justify-center gap-3 pt-2 flex-wrap">
-              <a
-                href="#enquiry"
-                className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] text-black font-semibold text-xs px-5 py-2.5 rounded-full hover:shadow-lg transition-all cursor-pointer"
-              >
-                Commission a Portrait →
-              </a>
-              <a
-                href="https://www.instagram.com/artist_tushar_02/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 font-medium text-xs px-4 py-2.5 rounded-full transition-all flex items-center gap-1.5"
-              >
-                <InstagramIcon size={14} />
-                <span>@artist_tushar_02</span>
-              </a>
-            </div>
-          </div>
+          <EmptyStateCard
+            icon={Eye}
+            title="Studio Archive Updating"
+            description="Tushar Lohar is currently curating original handmade sketches for the online gallery. You can commission a custom portrait or explore daily works on Instagram."
+            className="py-20 px-6 bg-[#12121a]/60 border-[#c5a059]/25 max-w-lg mx-auto"
+          >
+            <a
+              href="#enquiry"
+              className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] text-black font-semibold text-xs px-5 py-2.5 rounded-full hover:shadow-lg transition-all cursor-pointer"
+            >
+              Commission a Portrait →
+            </a>
+            <a
+              href="https://www.instagram.com/artist_tushar_02/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 font-medium text-xs px-4 py-2.5 rounded-full transition-all flex items-center gap-1.5"
+            >
+              <InstagramIcon size={14} />
+              <span>@artist_tushar_02</span>
+            </a>
+          </EmptyStateCard>
         ) : (
-          /* Empty Search / Filter State */
-          <div className="text-center py-20 px-6 bg-[#12121a]/50 border border-dashed border-white/10 rounded-2xl max-w-lg mx-auto">
-            <div className="w-14 h-14 rounded-full bg-[#c5a059]/10 text-[#c5a059] flex items-center justify-center mx-auto mb-4">
-              <Search size={26} />
-            </div>
-            <h3 className="font-['Bebas_Neue',sans-serif] text-2xl text-white tracking-wide mb-2">
-              No Sketches Found
-            </h3>
-            <p className="text-sm text-slate-400 leading-relaxed mb-6">
-              We couldn&apos;t find any artwork matching &ldquo;{searchQuery}&rdquo; in {selectedCategory}. Try another keyword or reset the filter.
-            </p>
+          <EmptyStateCard
+            icon={Search}
+            title="No Sketches Found"
+            description={`We couldn't find any artwork matching "${searchQuery}" in ${selectedCategory}. Try another keyword or reset the filter.`}
+            className="py-20 px-6 bg-[#12121a]/50 border-white/10 max-w-lg mx-auto"
+          >
             <button
               type="button"
               className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] text-black font-semibold text-xs px-5 py-2.5 rounded-full cursor-pointer hover:shadow-lg transition-all"
@@ -310,7 +291,7 @@ export default function SketchGallery({ onSelectArtwork }) {
             >
               Reset All Filters
             </button>
-          </div>
+          </EmptyStateCard>
         )}
       </div>
     </section>

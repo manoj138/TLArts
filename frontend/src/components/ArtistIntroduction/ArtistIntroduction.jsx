@@ -1,22 +1,17 @@
 import { Feather, Eye, Compass, Heart } from 'lucide-react';
+import SectionHeader from '../common/SectionHeader';
 import { ARTIST_INFO } from '../../data/artworks';
 
 export default function ArtistIntroduction() {
   return (
     <section id="about" className="py-16 sm:py-24 md:py-28 px-4 sm:px-6 md:px-12 bg-[#08080c] border-t border-[#c5a059]/20 relative">
       <div className="max-w-7xl mx-auto">
-        {/* Subtle Section Badge */}
-        <div className="text-center mb-10 sm:mb-14 md:mb-16">
-          <span className="inline-block font-['Space_Grotesk',monospace] text-xs tracking-widest text-[#c5a059] bg-[#c5a059]/10 border border-[#c5a059]/30 px-4 py-1.5 rounded-full mb-4 uppercase">
-            THE ARTIST & STUDIO
-          </span>
-          <h2 className="font-['Bebas_Neue',sans-serif] text-4xl sm:text-5xl md:text-7xl tracking-wider text-white leading-none mb-4">
-            TUSHAR <span className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] bg-clip-text text-transparent">ARTS</span>
-          </h2>
-          <p className="font-['Cinzel',serif] text-base sm:text-lg md:text-xl italic text-slate-400 max-w-2xl mx-auto">
-            &ldquo;Every stroke tells a story, and every graphite layer captures a soul.&rdquo;
-          </p>
-        </div>
+        <SectionHeader
+          badge="THE ARTIST & STUDIO"
+          title="TUSHAR"
+          highlightText="ARTS"
+          subtitle="“Every stroke tells a story, and every graphite layer captures a soul.”"
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Visual Showcase Card */}

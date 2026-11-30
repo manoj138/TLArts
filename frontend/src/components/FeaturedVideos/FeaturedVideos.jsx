@@ -12,6 +12,7 @@ import {
   ChevronDown
 } from 'lucide-react'; 
 import InstagramIcon from '../common/InstagramIcon';
+import EmptyStateCard from '../common/EmptyStateCard';
 import { useArtworks } from '../../context/ArtworkContext';
 
 // Individual Video Card Component with Hover/Click Play & Sound Toggle
@@ -500,18 +501,12 @@ export default function FeaturedVideos() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-16 bg-[#101018]/80 border border-dashed border-[#c5a059]/20 rounded-2xl p-8 max-w-lg mx-auto space-y-4">
-            <div className="w-12 h-12 rounded-full bg-[#c5a059]/10 text-[#c5a059] flex items-center justify-center mx-auto">
-              <Film size={24} />
-            </div>
-            <div>
-              <h3 className="font-['Bebas_Neue',sans-serif] text-2xl text-white tracking-wide mb-1">
-                Studio Timelapses Updating
-              </h3>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
-                New drawing process videos and pencil timelapses are being uploaded. Watch live studio reels on Instagram.
-              </p>
-            </div>
+          <EmptyStateCard
+            icon={Film}
+            title="Studio Timelapses Updating"
+            description="New drawing process videos and pencil timelapses are being uploaded. Watch live studio reels on Instagram."
+            className="py-16 bg-[#101018]/80 border-[#c5a059]/20 p-8 max-w-lg mx-auto"
+          >
             <a
               href="https://www.instagram.com/artist_tushar_02/"
               target="_blank"
@@ -521,7 +516,7 @@ export default function FeaturedVideos() {
               <InstagramIcon size={14} />
               <span>Watch Reels on @artist_tushar_02</span>
             </a>
-          </div>
+          </EmptyStateCard>
         )}
       </div>
 
