@@ -34,6 +34,27 @@ export const ARTWORK_CATEGORIES = [
   'Couple Sketches'
 ];
 
+export const MEDIUM_OPTIONS = [
+  'Graphite & Charcoal on 250 GSM Bristol Paper',
+  'Staedtler Graphite Pencils (2H–8B) on Bristol Sheet',
+  'Charcoal & White Charcoal on Toned Paper',
+  'Color Pencils (Prismacolor / Polychromos) on Bristol Paper',
+  'Acrylic Colors on Stretched Canvas',
+  'Oil Paint on Primed Canvas',
+  'Graphite Powder & Blending Stumps on Ivory Sheet'
+];
+
+export const DIMENSION_OPTIONS = [
+  'A4 (21.0 × 29.7 cm)',
+  'A3 (29.7 × 42.0 cm)',
+  'A2 (42.0 × 59.4 cm)',
+  'A1 (59.4 × 84.1 cm)',
+  '12 × 16 inches (Canvas)',
+  '16 × 20 inches (Canvas)',
+  '18 × 24 inches (Canvas)',
+  '24 × 36 inches (Large Canvas)'
+];
+
 /**
  * Dynamic Artwork Repository — Seeded & managed live from MongoDB via Owner Studio CMS
  */

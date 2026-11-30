@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Plus, X, Upload, Link as LinkIcon, Sparkles, Check, Copy, Trash2, Image as ImageIcon } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
+import PresetOrCustomSelect from './PresetOrCustomSelect';
 import { useArtworks } from '../../context/ArtworkContext';
-import { ARTWORK_CATEGORIES } from '../../data/artworks';
+import { ARTWORK_CATEGORIES, MEDIUM_OPTIONS, DIMENSION_OPTIONS } from '../../data/artworks';
 
 export default function AddArtworkModal() {
   const { isAddModalOpen, setIsAddModalOpen, addArtwork, artworks, deleteCustomArtwork } = useArtworks();
@@ -13,8 +14,10 @@ export default function AddArtworkModal() {
   // Form Fields
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Realistic Portraits');
-  const [medium, setMedium] = useState('Graphite & Charcoal on 250 GSM Bristol Paper');
-  const [dimensions, setDimensions] = useState('A3 (29.7 × 42.0 cm)');
+  const [medium, setMedium] = useState(MEDIUM_OPTIONS[0]);
+  const [isCustomMedium, setIsCustomMedium] = useState(false);
+  const [dimensions, setDimensions] = useState(DIMENSION_OPTIONS[1]);
+  const [isCustomDimensions, setIsCustomDimensions] = useState(false);
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [imagePreview, setImagePreview] = useState('');
@@ -231,33 +234,47 @@ export default function AddArtworkModal() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Medium */}
-              <div>
-                <label className="block font-['Space_Grotesk',monospace] text-[11px] uppercase tracking-wider text-slate-300 mb-1">
-                  Medium & Tools
-                </label>
-                <input
-                  type="text"
-                  value={medium}
-                  onChange={(e) => setMedium(e.target.value)}
-                  placeholder="e.g. Graphite 8B & Charcoal on Bristol Sheet"
-                  className="w-full bg-[#161622] border border-white/10 focus:border-[#c5a059] rounded-lg p-2.5 text-xs md:text-sm text-white placeholder-slate-500 outline-none transition-all"
-                />
-              </div>
+              <PresetOrCustomSelect
+                label="Medium & Tools"
+                value={medium}
+                isCustom={isCustomMedium}
+                options={MEDIUM_OPTIONS}
+                onSelectPreset={(val) => {
+                  setIsCustomMedium(false);
+                  setMedium(val);
+                }}
+                onSelectCustom={() => {
+                  setIsCustomMedium(true);
+                  setMedium('');
+                }}
+                onCustomChange={setMedium}
+                customOptionLabel="Custom Medium (Type Manually)"
+                placeholder="e.g. Mixed Media & Gold Leaf on Canvas"
+                labelClassName="block font-['Space_Grotesk',monospace] text-[11px] uppercase tracking-wider text-slate-300 mb-1"
+                selectClassName="w-full bg-[#161622] border border-white/10 focus:border-[#c5a059] rounded-lg p-2.5 text-xs md:text-sm text-white outline-none cursor-pointer"
+                inputClassName="w-full bg-[#161622] border border-[#c5a059]/50 focus:border-[#c5a059] rounded-lg p-2.5 text-xs md:text-sm text-white placeholder-slate-500 outline-none transition-all"
+              />
 
-              {/* Dimensions */}
-              <div>
-                <label className="block font-['Space_Grotesk',monospace] text-[11px] uppercase tracking-wider text-slate-300 mb-1">
-                  Dimensions
-                </label>
-                <input
-                  type="text"
-                  value={dimensions}
-                  onChange={(e) => setDimensions(e.target.value)}
-                  placeholder="e.g. A3 (29.7 × 42.0 cm)"
-                  className="w-full bg-[#161622] border border-white/10 focus:border-[#c5a059] rounded-lg p-2.5 text-xs md:text-sm text-white placeholder-slate-500 outline-none transition-all"
-                />
-              </div>
+              <PresetOrCustomSelect
+                label="Dimensions"
+                value={dimensions}
+                isCustom={isCustomDimensions}
+                options={DIMENSION_OPTIONS}
+                onSelectPreset={(val) => {
+                  setIsCustomDimensions(false);
+                  setDimensions(val);
+                }}
+                onSelectCustom={() => {
+                  setIsCustomDimensions(true);
+                  setDimensions('');
+                }}
+                onCustomChange={setDimensions}
+                customOptionLabel="Custom Size (Type Manually)"
+                placeholder="e.g. 20 × 30 inches"
+                labelClassName="block font-['Space_Grotesk',monospace] text-[11px] uppercase tracking-wider text-slate-300 mb-1"
+                selectClassName="w-full bg-[#161622] border border-white/10 focus:border-[#c5a059] rounded-lg p-2.5 text-xs md:text-sm text-white outline-none cursor-pointer"
+                inputClassName="w-full bg-[#161622] border border-[#c5a059]/50 focus:border-[#c5a059] rounded-lg p-2.5 text-xs md:text-sm text-white placeholder-slate-500 outline-none transition-all"
+              />
             </div>
 
             {/* Description */}

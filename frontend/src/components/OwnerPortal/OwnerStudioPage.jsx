@@ -26,8 +26,9 @@ import {
 } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
 import DeleteConfirmModal from '../common/DeleteConfirmModal';
+import PresetOrCustomSelect from './PresetOrCustomSelect';
 import { useArtworks } from '../../context/ArtworkContext';
-import { ARTWORK_CATEGORIES } from '../../data/artworks';
+import { ARTWORK_CATEGORIES, MEDIUM_OPTIONS, DIMENSION_OPTIONS } from '../../data/artworks';
 import { getInquiries, updateInquiryStatus, deleteInquiry } from '../../utils/inquiryStorage';
 import { inquiryApi, getFullImageUrl } from '../../api/apiClient';
 
@@ -285,8 +286,10 @@ export default function OwnerStudioPage() {
   // Form Fields for Sketches CMS
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Realistic Portraits');
-  const [medium, setMedium] = useState('Graphite & Charcoal on 250 GSM Bristol Paper');
-  const [dimensions, setDimensions] = useState('A3 (29.7 × 42.0 cm)');
+  const [medium, setMedium] = useState(MEDIUM_OPTIONS[0]);
+  const [isCustomMedium, setIsCustomMedium] = useState(false);
+  const [dimensions, setDimensions] = useState(DIMENSION_OPTIONS[1]);
+  const [isCustomDimensions, setIsCustomDimensions] = useState(false);
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [imagePreview, setImagePreview] = useState('');
@@ -376,11 +379,16 @@ export default function OwnerStudioPage() {
 
   // Start editing a sketch
   const handleStartEdit = (art) => {
+    const nextMedium = art.medium || '';
+    const nextDimensions = art.dimensions || '';
+
     setEditingId(art.id);
     setTitle(art.title || '');
     setCategory(art.category || 'Realistic Portraits');
-    setMedium(art.medium || '');
-    setDimensions(art.dimensions || '');
+    setIsCustomMedium(Boolean(nextMedium && !MEDIUM_OPTIONS.includes(nextMedium)));
+    setMedium(nextMedium || MEDIUM_OPTIONS[0]);
+    setIsCustomDimensions(Boolean(nextDimensions && !DIMENSION_OPTIONS.includes(nextDimensions)));
+    setDimensions(nextDimensions || DIMENSION_OPTIONS[1]);
     setDescription(art.description || '');
     setImageUrl(art.imageUrl || '');
     setImagePreview(art.imageUrl || '');
@@ -403,8 +411,10 @@ export default function OwnerStudioPage() {
     setEditingId(null);
     setTitle('');
     setCategory('Realistic Portraits');
-    setMedium('Graphite & Charcoal on 250 GSM Bristol Paper');
-    setDimensions('A3 (29.7 × 42.0 cm)');
+    setIsCustomMedium(false);
+    setMedium(MEDIUM_OPTIONS[0]);
+    setIsCustomDimensions(false);
+    setDimensions(DIMENSION_OPTIONS[1]);
     setDescription('');
     setImageUrl('');
     setImagePreview('');
@@ -1309,31 +1319,41 @@ export default function OwnerStudioPage() {
 
                   {/* Row 2: Medium & Dimensions */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block font-['Space_Grotesk',monospace] text-xs uppercase tracking-wider text-slate-300 mb-1.5">
-                        Medium & Tools
-                      </label>
-                      <input
-                        type="text"
-                        value={medium}
-                        onChange={(e) => setMedium(e.target.value)}
-                        placeholder="e.g. Staedtler 8B Graphite & Charcoal on Bristol Sheet"
-                        className="w-full bg-[#141420] border border-white/10 focus:border-[#c5a059] rounded-xl p-3 text-sm text-white placeholder-slate-500 outline-none transition-all"
-                      />
-                    </div>
+                    <PresetOrCustomSelect
+                      label="Medium & Tools"
+                      value={medium}
+                      isCustom={isCustomMedium}
+                      options={MEDIUM_OPTIONS}
+                      onSelectPreset={(val) => {
+                        setIsCustomMedium(false);
+                        setMedium(val);
+                      }}
+                      onSelectCustom={() => {
+                        setIsCustomMedium(true);
+                        setMedium('');
+                      }}
+                      onCustomChange={setMedium}
+                      customOptionLabel="Custom Medium (Type Manually)"
+                      placeholder="e.g. Mixed Media & Gold Leaf on Canvas"
+                    />
 
-                    <div>
-                      <label className="block font-['Space_Grotesk',monospace] text-xs uppercase tracking-wider text-slate-300 mb-1.5">
-                        Dimensions
-                      </label>
-                      <input
-                        type="text"
-                        value={dimensions}
-                        onChange={(e) => setDimensions(e.target.value)}
-                        placeholder="e.g. A3 (29.7 × 42.0 cm)"
-                        className="w-full bg-[#141420] border border-white/10 focus:border-[#c5a059] rounded-xl p-3 text-sm text-white placeholder-slate-500 outline-none transition-all"
-                      />
-                    </div>
+                    <PresetOrCustomSelect
+                      label="Dimensions"
+                      value={dimensions}
+                      isCustom={isCustomDimensions}
+                      options={DIMENSION_OPTIONS}
+                      onSelectPreset={(val) => {
+                        setIsCustomDimensions(false);
+                        setDimensions(val);
+                      }}
+                      onSelectCustom={() => {
+                        setIsCustomDimensions(true);
+                        setDimensions('');
+                      }}
+                      onCustomChange={setDimensions}
+                      customOptionLabel="Custom Size (Type Manually)"
+                      placeholder="e.g. 20 × 30 inches"
+                    />
                   </div>
 
                   {/* Description */}
