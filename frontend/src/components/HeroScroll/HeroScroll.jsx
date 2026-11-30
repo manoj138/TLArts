@@ -354,7 +354,7 @@ export default function HeroScroll() {
             <div className="tags-cluster">
               <span className="pill-item">PENCIL PORTRAITS</span>
               <span className="pill-item">CHARCOAL ART</span>
-              <span className="pill-item">@ARTIST_TUSHAR_02</span>
+              <span className="pill-item">OIL PAINTING</span>
             </div>
           </div>
 
