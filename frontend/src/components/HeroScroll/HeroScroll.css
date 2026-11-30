@@ -369,6 +369,36 @@
   .hud-specs {
     display: none;
   }
+
+  .hero-content-layer {
+    padding: 64px 18px 48px;
+  }
+
+  .story-card {
+    gap: 10px;
+  }
+
+  .badge-tagline {
+    font-size: 0.72rem;
+    letter-spacing: 1.8px;
+    padding: 5px 14px;
+  }
+
+  .story-description {
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .tags-cluster {
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .pill-item {
+    font-size: 0.68rem;
+    padding: 5px 10px;
+    letter-spacing: 1px;
+  }
   
   .hero-bottom-hud {
     padding: 14px 16px;
@@ -383,13 +413,37 @@
   .cta-row {
     flex-direction: column;
     width: 100%;
+    gap: 10px;
+    margin-top: 10px;
   }
 
   .cta-primary,
   .cta-secondary {
     width: 100%;
     justify-content: center;
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     padding: 12px 20px;
+  }
+}
+
+@media (max-height: 680px) {
+  .hero-content-layer {
+    padding-top: 60px;
+    padding-bottom: 44px;
+  }
+
+  .gta-headline {
+    font-size: clamp(2.4rem, 7vw, 5.5rem);
+  }
+
+  .cta-row {
+    margin-top: 8px;
+    gap: 10px;
+  }
+
+  .cta-primary,
+  .cta-secondary {
+    padding: 10px 22px;
+    font-size: 1.2rem;
   }
 }

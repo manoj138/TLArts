@@ -9,7 +9,7 @@ export default function OwnerFloatingBar() {
   return (
     <aside
       aria-label="Owner Studio Controls"
-      className="fixed bottom-6 right-6 z-40 bg-[#0e0e16]/95 border border-[#c5a059]/40 backdrop-blur-xl rounded-2xl p-2.5 shadow-2xl shadow-black flex items-center gap-2.5 animate-in slide-in-from-bottom-5 duration-300"
+      className="fixed bottom-3 left-3 right-3 sm:left-auto sm:bottom-6 sm:right-6 z-40 bg-[#0e0e16]/95 border border-[#c5a059]/40 backdrop-blur-xl rounded-2xl p-2 sm:p-2.5 shadow-2xl shadow-black flex items-center justify-between sm:justify-start gap-2 sm:gap-2.5 animate-in slide-in-from-bottom-5 duration-300"
     >
       <div className="flex items-center gap-2 px-2.5 text-[#c5a059]">
         <ShieldCheck size={16} />

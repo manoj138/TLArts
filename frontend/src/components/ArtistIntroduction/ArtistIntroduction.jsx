@@ -3,41 +3,41 @@ import { ARTIST_INFO } from '../../data/artworks';
 
 export default function ArtistIntroduction() {
   return (
-    <section id="about" className="py-28 px-6 md:px-12 bg-[#08080c] border-t border-[#c5a059]/20 relative">
+    <section id="about" className="py-16 sm:py-24 md:py-28 px-4 sm:px-6 md:px-12 bg-[#08080c] border-t border-[#c5a059]/20 relative">
       <div className="max-w-7xl mx-auto">
         {/* Subtle Section Badge */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-10 sm:mb-14 md:mb-16">
           <span className="inline-block font-['Space_Grotesk',monospace] text-xs tracking-widest text-[#c5a059] bg-[#c5a059]/10 border border-[#c5a059]/30 px-4 py-1.5 rounded-full mb-4 uppercase">
             THE ARTIST & STUDIO
           </span>
-          <h2 className="font-['Bebas_Neue',sans-serif] text-5xl md:text-7xl tracking-wider text-white leading-none mb-4">
+          <h2 className="font-['Bebas_Neue',sans-serif] text-4xl sm:text-5xl md:text-7xl tracking-wider text-white leading-none mb-4">
             TUSHAR <span className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] bg-clip-text text-transparent">ARTS</span>
           </h2>
-          <p className="font-['Cinzel',serif] text-lg md:text-xl italic text-slate-400 max-w-2xl mx-auto">
+          <p className="font-['Cinzel',serif] text-base sm:text-lg md:text-xl italic text-slate-400 max-w-2xl mx-auto">
             &ldquo;Every stroke tells a story, and every graphite layer captures a soul.&rdquo;
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Visual Showcase Card */}
           <div className="lg:col-span-5 relative group">
             <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-black/80 bg-[#111118]">
               <img
                 src="/tushar_photo/Tushar_photo.jpg"
                 alt="Realistic pencil sketch by Tushar Lohar"
-                className="w-full h-[480px] object-cover contrast-105 group-hover:scale-105 transition-transform duration-700 block"
+                className="w-full h-[340px] sm:h-[420px] lg:h-[480px] object-cover contrast-105 group-hover:scale-105 transition-transform duration-700 block"
                 loading="lazy"
               />
-              <div className="absolute bottom-5 left-5 right-5 bg-[#09090d]/85 border border-white/15 backdrop-blur-md px-4 py-2.5 rounded-lg flex items-center gap-2.5 font-['Space_Grotesk',monospace] text-xs tracking-wider text-slate-200">
-                <span className="w-2 h-2 rounded-full bg-[#c5a059] shadow-[0_0_8px_#c5a059]" />
-                <span>HANDMADE WITH GRAPHITE & CHARCOAL</span>
+              <div className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-5 bg-[#09090d]/85 border border-white/15 backdrop-blur-md px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg flex items-center gap-2 font-['Space_Grotesk',monospace] text-[10px] sm:text-xs tracking-wider text-slate-200">
+                <span className="w-2 h-2 rounded-full bg-[#c5a059] shadow-[0_0_8px_#c5a059] shrink-0" />
+                <span className="truncate">HANDMADE WITH GRAPHITE & CHARCOAL</span>
               </div>
             </div>
           </div>
 
           {/* Biography & Philosophy Column */}
-          <div className="lg:col-span-7 flex flex-col gap-5 text-left">
-            <div className="flex gap-3 flex-wrap">
+          <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-5 text-left">
+            <div className="flex gap-2.5 sm:gap-3 flex-wrap items-center">
               <span className="font-['Space_Grotesk',monospace] text-xs text-[#c5a059] tracking-wider uppercase">
                 PENCIL SKETCH ARTIST
               </span>
@@ -47,7 +47,7 @@ export default function ArtistIntroduction() {
               </span>
             </div>
 
-            <h3 className="font-['Bebas_Neue',sans-serif] text-3xl md:text-4xl text-white tracking-wide leading-tight">
+            <h3 className="font-['Bebas_Neue',sans-serif] text-2xl sm:text-3xl md:text-4xl text-white tracking-wide leading-tight">
               Crafting Hyper-Realistic Art From The Soul
             </h3>
 

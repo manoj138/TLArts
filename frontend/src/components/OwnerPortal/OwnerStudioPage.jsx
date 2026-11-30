@@ -72,16 +72,16 @@ function InquiryCard({ inquiry, onStatusChange, onDelete, onImageClick }) {
   });
 
   return (
-    <div className="bg-[#12121c] border border-white/10 hover:border-[#c5a059]/40 rounded-2xl p-5 md:p-6 flex flex-col justify-between transition-all duration-300 shadow-xl space-y-4">
+    <div className="bg-[#12121c] border border-white/10 hover:border-[#c5a059]/40 rounded-2xl p-4 sm:p-5 md:p-6 flex flex-col justify-between transition-all duration-300 shadow-xl space-y-4">
       {/* Top Header: Client & Status */}
-      <div className="flex items-start justify-between gap-3 border-b border-white/5 pb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h4 className="font-['Bebas_Neue',sans-serif] text-2xl text-white tracking-wide leading-none">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/5 pb-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h4 className="font-['Bebas_Neue',sans-serif] text-2xl text-white tracking-wide leading-none truncate">
               {inquiry.name}
             </h4>
             <span
-              className={`text-[10px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider ${
+              className={`text-[10px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0 ${
                 inquiry.status === 'Completed'
                   ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                   : inquiry.status === 'In Progress'
@@ -93,11 +93,11 @@ function InquiryCard({ inquiry, onStatusChange, onDelete, onImageClick }) {
             </span>
           </div>
 
-          <span className="text-xs text-[#c5a059] font-mono block mt-1">
+          <span className="text-xs text-[#c5a059] font-mono block mt-1 truncate">
             {inquiry.contact}
           </span>
           <span className="text-[10px] text-slate-500 font-mono flex items-center gap-1 mt-0.5">
-            <Clock size={11} /> {formattedDate}
+            <Clock size={11} className="shrink-0" /> {formattedDate}
           </span>
         </div>
 
@@ -105,7 +105,7 @@ function InquiryCard({ inquiry, onStatusChange, onDelete, onImageClick }) {
         <select
           value={inquiry.status || 'New'}
           onChange={(e) => onStatusChange(inquiry.id, e.target.value)}
-          className="bg-[#181826] border border-white/15 text-xs text-slate-300 rounded-lg px-2.5 py-1.5 outline-none cursor-pointer"
+          className="bg-[#181826] border border-white/15 text-xs text-slate-300 rounded-lg px-2.5 py-1.5 outline-none cursor-pointer shrink-0"
         >
           <option value="New">🟡 New Order</option>
           <option value="In Progress">🔵 In Progress</option>
@@ -167,7 +167,7 @@ function InquiryCard({ inquiry, onStatusChange, onDelete, onImageClick }) {
               </button>
             </div>
 
-            <div className="absolute bottom-2 left-2 bg-black/80 px-2 py-0.5 rounded text-[10px] font-mono text-slate-300">
+            <div className="absolute bottom-2 left-2 bg-black/80 px-2 py-0.5 rounded text-[10px] font-mono text-slate-300 max-w-[calc(100%-1rem)] truncate">
               {inquiry.fileName || 'Reference Photo'}
             </div>
           </div>
@@ -179,8 +179,8 @@ function InquiryCard({ inquiry, onStatusChange, onDelete, onImageClick }) {
       </div>
 
       {/* Bottom Action Footer */}
-      <div className="flex items-center justify-between gap-3 border-t border-white/5 pt-3 mt-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3 mt-2">
+        <div className="flex flex-wrap items-center gap-2">
           {waUrl && (
             <a
               href={waUrl}
@@ -194,14 +194,24 @@ function InquiryCard({ inquiry, onStatusChange, onDelete, onImageClick }) {
           )}
 
           {photoUrl && (
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 text-xs px-3 py-1.5 rounded-lg transition-all font-mono cursor-pointer"
-            >
-              <Download size={13} />
-              <span>Download</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => onImageClick(photoUrl, inquiry.name)}
+                className="sm:hidden inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 text-xs px-2.5 py-1.5 rounded-lg transition-all font-mono cursor-pointer"
+              >
+                <Maximize2 size={12} />
+                <span>View</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 text-xs px-3 py-1.5 rounded-lg transition-all font-mono cursor-pointer"
+              >
+                <Download size={13} />
+                <span>Download</span>
+              </button>
+            </>
           )}
         </div>
 
@@ -780,7 +790,7 @@ export default function OwnerStudioPage() {
                 <span className="font-['Space_Grotesk',monospace] text-xs text-[#c5a059] tracking-widest uppercase block mb-1">
                   CLIENT PORTRAIT ORDERS
                 </span>
-                <h1 className="font-['Bebas_Neue',sans-serif] text-4xl md:text-5xl text-white tracking-wide leading-none">
+                <h1 className="font-['Bebas_Neue',sans-serif] text-3xl sm:text-4xl md:text-5xl text-white tracking-wide leading-none">
                   Commission Inquiries ({inquiries.length})
                 </h1>
                 <p className="text-xs md:text-sm text-slate-400 max-w-xl mt-1">
@@ -846,7 +856,7 @@ export default function OwnerStudioPage() {
                 <span className="font-['Space_Grotesk',monospace] text-xs text-[#c5a059] tracking-widest uppercase block mb-1">
                   STUDIO IN MOTION
                 </span>
-                <h1 className="font-['Bebas_Neue',sans-serif] text-4xl md:text-5xl text-white tracking-wide leading-none">
+                <h1 className="font-['Bebas_Neue',sans-serif] text-3xl sm:text-4xl md:text-5xl text-white tracking-wide leading-none">
                   Studio Videos & Timelapse Reels ({videos.length})
                 </h1>
                 <p className="text-xs md:text-sm text-slate-400 max-w-xl mt-1">
@@ -872,7 +882,7 @@ export default function OwnerStudioPage() {
             {/* 2-Column Workspace: Form & Live Player Preview */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left Column: Video Upload Form */}
-              <div className="lg:col-span-7 bg-[#0e0e16] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6">
+              <div className="lg:col-span-7 bg-[#0e0e16] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6">
                 <div className="flex items-center gap-2 border-b border-white/10 pb-4">
                   <Film size={20} className="text-[#c5a059]" />
                   <h3 className="font-['Bebas_Neue',sans-serif] text-2xl text-white tracking-wide">
@@ -1021,7 +1031,7 @@ export default function OwnerStudioPage() {
               </div>
 
               {/* Right Column: Live Video Player Preview */}
-              <div className="lg:col-span-5 bg-[#0e0e16] border border-white/10 rounded-2xl p-6 md:p-8 space-y-4">
+              <div className="lg:col-span-5 bg-[#0e0e16] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 space-y-4">
                 <span className="font-['Space_Grotesk',monospace] text-xs text-[#c5a059] tracking-wider uppercase block">
                   ✦ Live Player Preview
                 </span>
@@ -1060,10 +1070,10 @@ export default function OwnerStudioPage() {
             </div>
 
             {/* Bottom Section: All Published Videos Grid */}
-            <div className="bg-[#0e0e16] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6">
+            <div className="bg-[#0e0e16] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div>
-                  <h3 className="font-['Bebas_Neue',sans-serif] text-3xl text-white tracking-wide leading-none">
+                  <h3 className="font-['Bebas_Neue',sans-serif] text-2xl sm:text-3xl text-white tracking-wide leading-none">
                     Published Videos ({videos.length})
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
@@ -1073,14 +1083,14 @@ export default function OwnerStudioPage() {
               </div>
 
               {videos.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
                   {videos.map((vid) => (
                     <div
                       key={vid.id}
-                      className="bg-[#12121c] border border-white/10 hover:border-[#c5a059]/40 rounded-2xl overflow-hidden p-4 flex flex-col justify-between transition-all shadow-xl group"
+                      className="bg-[#12121c] border border-white/10 hover:border-[#c5a059]/40 rounded-2xl overflow-hidden p-3.5 sm:p-4 flex flex-col justify-between transition-all shadow-xl group"
                     >
                       <div className="space-y-3">
-                        <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black">
+                        <div className="relative aspect-[9/16] max-h-72 mx-auto w-full rounded-xl overflow-hidden bg-black">
                           <video
                             src={vid.videoUrl}
                             preload="metadata"
@@ -1174,7 +1184,7 @@ export default function OwnerStudioPage() {
                 <span className="font-['Space_Grotesk',monospace] text-xs text-[#c5a059] tracking-widest uppercase block mb-1">
                   FULL-PAGE CREATION STUDIO
                 </span>
-                <h1 className="font-['Bebas_Neue',sans-serif] text-4xl md:text-5xl text-white tracking-wide leading-none">
+                <h1 className="font-['Bebas_Neue',sans-serif] text-3xl sm:text-4xl md:text-5xl text-white tracking-wide leading-none">
                   {editingId ? 'Edit Portfolio Sketch' : 'Publish & Manage Sketches'}
                 </h1>
                 <p className="text-sm text-slate-400 max-w-xl mt-1">
@@ -1217,7 +1227,7 @@ export default function OwnerStudioPage() {
               {/* Left Column: Form (Supports both Add & Edit) */}
               <div
                 id="sketch-form-section"
-                className="lg:col-span-7 bg-[#0e0e16] border border-white/10 rounded-2xl p-6 md:p-8 shadow-xl space-y-6 scroll-mt-24"
+                className="lg:col-span-7 bg-[#0e0e16] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 shadow-xl space-y-6 scroll-mt-24"
               >
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <div className="flex items-center gap-2">
@@ -1640,10 +1650,10 @@ export default function OwnerStudioPage() {
             </div>
 
             {/* Bottom Section: Visual Portfolio Manager Table */}
-            <div className="bg-[#0e0e16] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6 text-left">
+            <div className="bg-[#0e0e16] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6 text-left">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
                 <div>
-                  <h3 className="font-['Bebas_Neue',sans-serif] text-3xl text-white tracking-wide leading-none">
+                  <h3 className="font-['Bebas_Neue',sans-serif] text-2xl sm:text-3xl text-white tracking-wide leading-none">
                     All Portfolio Sketches ({artworks.length})
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">

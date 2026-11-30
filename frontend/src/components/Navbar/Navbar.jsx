@@ -30,18 +30,18 @@ export default function Navbar() {
           : 'bg-[#08080c]/75 backdrop-blur-md border-b border-white/10 py-3.5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-8 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 flex items-center justify-between gap-3">
         {/* Brand Wordmark */}
         <a
           href="#hero"
-          className="flex flex-col text-left leading-none group cursor-pointer select-none"
+          className="flex flex-col text-left leading-none group cursor-pointer select-none min-w-0"
           onClick={closeMenu}
           title="Tushar Arts — Realistic Sketch Artist"
         >
-          <span className="font-['Bebas_Neue',sans-serif] text-2xl md:text-3xl tracking-widest font-black bg-gradient-to-r from-white via-white to-[#c5a059] bg-clip-text text-transparent group-hover:brightness-110 transition-all">
+          <span className="font-['Bebas_Neue',sans-serif] text-xl sm:text-2xl md:text-3xl tracking-widest font-black bg-gradient-to-r from-white via-white to-[#c5a059] bg-clip-text text-transparent group-hover:brightness-110 transition-all truncate">
             <span className='text-[#ffc14d]'>TUSHAR</span> ARTS
           </span>
-          <span className="font-['Space_Grotesk',monospace] text-[10px] tracking-widest text-[#c5a059] uppercase mt-0.5">
+          <span className="font-['Space_Grotesk',monospace] text-[9px] sm:text-[10px] tracking-widest text-[#c5a059] uppercase mt-0.5 truncate">
             REALISTIC SKETCH STUDIO
           </span>
         </a>
@@ -117,7 +117,7 @@ export default function Navbar() {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden flex flex-col gap-3 bg-[#08080c] border-b border-white/10 px-6 py-6 transition-all">
+        <div className="lg:hidden flex flex-col gap-2.5 bg-[#08080c] border-b border-white/10 px-4 sm:px-6 py-5 transition-all">
           <a
             href="#videos"
             className="text-base text-slate-200 hover:text-[#c5a059] py-2 border-b border-white/5"
@@ -154,7 +154,16 @@ export default function Navbar() {
             Custom Commission
           </a>
 
-          <div className="flex flex-col gap-2.5 mt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2">
+            <a
+              href="#enquiry"
+              className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#e8c985] to-[#c5a059] text-[#09090d] font-semibold py-2.5 rounded-lg text-xs uppercase tracking-wider shadow-lg shadow-[#c5a059]/20"
+              onClick={closeMenu}
+            >
+              <Feather size={14} />
+              <span>Book Sketch</span>
+            </a>
+
             <a
               href={ARTIST_INFO.instagramUrl}
               target="_blank"

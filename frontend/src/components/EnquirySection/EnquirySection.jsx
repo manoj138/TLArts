@@ -166,23 +166,23 @@ export default function EnquirySection() {
   };
 
   return (
-    <section id="enquiry" className="py-24 px-6 md:px-12 bg-[#0b0b10] border-t border-white/5">
+    <section id="enquiry" className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-[#0b0b10] border-t border-white/5">
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start text-left">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start text-left">
           {/* Left Column: Information & Guidelines */}
           <div className="lg:col-span-5 flex flex-col">
             <span className="inline-block font-['Space_Grotesk',monospace] text-xs tracking-widest text-[#c5a059] bg-[#c5a059]/10 border border-[#c5a059]/30 px-4 py-1.5 rounded-full mb-3 uppercase w-fit">
               COMMISSION INQUIRIES
             </span>
-            <h2 className="font-['Bebas_Neue',sans-serif] text-5xl md:text-6xl tracking-wider text-white leading-none mb-4">
+            <h2 className="font-['Bebas_Neue',sans-serif] text-4xl sm:text-5xl md:text-6xl tracking-wider text-white leading-none mb-4">
               COMMISSION A <span className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] bg-clip-text text-transparent">CUSTOM SKETCH</span>
             </h2>
 
-            <p className="text-sm md:text-base text-slate-300 leading-relaxed mb-8">
+            <p className="text-sm md:text-base text-slate-300 leading-relaxed mb-6 sm:mb-8">
               Whether it&apos;s a birthday tribute, an anniversary couple portrait, or a bespoke keepsake, Tushar Lohar transforms your favorite high-resolution photograph into an archival, hand-drawn sketch.
             </p>
 
-            <div className="bg-[#111118] border border-white/10 rounded-2xl p-6 mb-8 space-y-4">
+            <div className="bg-[#111118] border border-white/10 rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8 space-y-4">
               <h4 className="flex items-center gap-2 font-['Bebas_Neue',sans-serif] text-xl text-[#c5a059] tracking-wide">
                 <HelpCircle size={18} /> How Custom Orders Work:
               </h4>
@@ -220,7 +220,7 @@ export default function EnquirySection() {
           </div>
 
           {/* Right Column: Interactive Form */}
-          <div className="lg:col-span-7 bg-[#111118] border border-[#c5a059]/25 rounded-2xl p-8 md:p-10 shadow-2xl shadow-black">
+          <div className="lg:col-span-7 bg-[#111118] border border-[#c5a059]/25 rounded-2xl p-5 sm:p-8 md:p-10 shadow-2xl shadow-black">
             {submitted ? (
               <div className="text-center py-6 flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-300">
                 <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center animate-bounce">
@@ -269,7 +269,7 @@ export default function EnquirySection() {
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between w-full pt-3 border-t border-white/10 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 w-full pt-3 border-t border-white/10 text-xs">
                   <a
                     href={ARTIST_INFO.instagramUrl}
                     target="_blank"
@@ -377,19 +377,19 @@ export default function EnquirySection() {
                       />
                     </label>
                   ) : (
-                    <div className="flex items-center justify-between gap-4 p-3 bg-[#181826] border border-[#c5a059]/30 rounded-xl">
-                      <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-between gap-3 p-3 bg-[#181826] border border-[#c5a059]/30 rounded-xl min-w-0">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
                         <img
                           src={previewUrl}
                           alt="Preview"
-                          className="w-14 h-14 object-cover rounded-lg border border-white/20"
+                          className="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg border border-white/20 shrink-0"
                         />
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
-                            <Check size={14} />
+                            <Check size={14} className="shrink-0" />
                             <span>Photo Selected</span>
                           </div>
-                          <span className="text-[11px] text-slate-300 font-mono block truncate max-w-xs">
+                          <span className="text-[11px] text-slate-300 font-mono block truncate">
                             {selectedFile?.name}
                           </span>
                           <span className="text-[10px] text-slate-500 font-mono">
@@ -428,10 +428,16 @@ export default function EnquirySection() {
                     className="w-full bg-[#161622] border border-white/10 focus:border-[#c5a059] rounded-lg p-3 text-sm text-white outline-none transition-all cursor-pointer"
                   >
                     <option value="Single Realistic Portrait">Single Realistic Portrait</option>
+                    <option value="Pencil Sketch">Pencil Sketch</option>
+                    <option value="Charcoal Art">Charcoal Art</option>
+                    <option value="Color Pencil">Color Pencil</option>
+                    <option value="Acrylic Painting">Acrylic Painting</option>
+                    <option value="Oil Painting">Oil Painting</option>
+                    <option value="Portrait Art">Portrait Art</option>
                     <option value="Couple Sketch">Romantic Couple Sketch</option>
                     <option value="Celebrity Study">Celebrity / Icon Sketch</option>
                     <option value="Family Heirloom">Family Heirloom (Multiple Faces)</option>
-                    <option value="Custom Creative Concept">Custom Creative Concept</option>
+                    <option value="Custom Sketch">Custom Sketch / Creative Concept</option>
                   </select>
                 </div>
 

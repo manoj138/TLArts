@@ -22,10 +22,16 @@ export const ARTIST_INFO = {
 export const ARTWORK_CATEGORIES = [
   'All',
   'Available for Sale',
+  'Pencil Sketch',
+  'Charcoal Art',
+  'Color Pencil',
+  'Acrylic Painting',
+  'Oil Painting',
+  'Portrait Art',
+  'Custom Sketch',
   'Realistic Portraits',
   'Celebrity Sketches',
-  'Couple Sketches',
-  'Custom Sketches'
+  'Couple Sketches'
 ];
 
 /**

@@ -12,14 +12,14 @@ export default function SketchGallery({ onSelectArtwork }) {
   // Filter artworks based on category and search query
   const filteredArtworks = useMemo(() => {
     return artworks.filter((item) => {
-      let matchesCategory = false;
-      if (selectedCategory === 'All') {
-        matchesCategory = true;
-      } else if (selectedCategory === 'Available for Sale') {
-        matchesCategory = item.isForSale === true;
-      } else {
-        matchesCategory = item.category === selectedCategory;
-      }
+      const matchesCategory =
+        selectedCategory === 'All'
+          ? true
+          : selectedCategory === 'Available for Sale'
+          ? item.isForSale === true
+          : selectedCategory === 'Custom Sketch'
+          ? item.category === 'Custom Sketch' || item.category === 'Custom Sketches'
+          : item.category === selectedCategory;
 
       const matchesSearch =
         item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -30,30 +30,30 @@ export default function SketchGallery({ onSelectArtwork }) {
   }, [artworks, selectedCategory, searchQuery]);
 
   return (
-    <section id="gallery" className="py-20 sm:py-28 px-3.5 sm:px-6 md:px-12 bg-[#08080c] border-t border-white/5">
+    <section id="gallery" className="py-16 sm:py-24 md:py-28 px-4 sm:px-6 md:px-12 bg-[#08080c] border-t border-white/5">
       <div className="max-w-7xl mx-auto">
         {/* Gallery Header */}
-        <div className="text-center mb-12 sm:mb-16">
+        <div className="text-center mb-10 sm:mb-14 md:mb-16">
           <span className="inline-block font-['Space_Grotesk',monospace] text-xs tracking-widest text-[#c5a059] bg-[#c5a059]/10 border border-[#c5a059]/30 px-4 py-1.5 rounded-full mb-3 uppercase">
             THE COMPLETE COLLECTION
           </span>
-          <h2 className="font-['Bebas_Neue',sans-serif] text-5xl md:text-7xl tracking-wider text-white leading-none mb-3">
+          <h2 className="font-['Bebas_Neue',sans-serif] text-4xl sm:text-5xl md:text-7xl tracking-wider text-white leading-none mb-3">
             SKETCH <span className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] bg-clip-text text-transparent">GALLERY</span>
           </h2>
-          <p className="font-['Cinzel',serif] text-base md:text-lg italic text-slate-400 max-w-xl mx-auto">
+          <p className="font-['Cinzel',serif] text-sm sm:text-base md:text-lg italic text-slate-400 max-w-xl mx-auto">
             Explore authentic graphite and charcoal studies. Click any sketch to view archival details and direct Instagram post.
           </p>
         </div>
 
         {/* Filter & Search Bar Toolbar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 mb-8">
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap gap-1.5 sm:gap-2">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6 mb-6 sm:mb-8">
+          {/* Category Filter Pills (Swipeable single-row strip on mobile, wrapped on sm+) */}
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap sm:overflow-visible gap-1.5 sm:gap-2">
             {ARTWORK_CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
-                className={`text-[11px] sm:text-xs md:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-full cursor-pointer transition-all duration-200 ${
+                className={`shrink-0 whitespace-nowrap text-[11px] sm:text-xs md:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-full cursor-pointer transition-all duration-200 ${
                   selectedCategory === cat
                     ? 'bg-gradient-to-r from-[#e8c985] to-[#c5a059] text-black font-semibold shadow-md shadow-[#c5a059]/20'
                     : 'bg-[#161622]/80 text-slate-400 hover:text-white border border-white/10 hover:border-[#c5a059]/30'
@@ -66,7 +66,7 @@ export default function SketchGallery({ onSelectArtwork }) {
           </div>
 
           {/* Search Input */}
-          <div className="relative w-full md:w-80">
+          <div className="relative w-full lg:w-80 shrink-0">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
             <input
               type="text"
@@ -119,7 +119,7 @@ export default function SketchGallery({ onSelectArtwork }) {
                 }}
               >
                 <div>
-                  <div className="relative w-full h-44 sm:h-64 md:h-72 overflow-hidden bg-black/60">
+                  <div className="relative w-full h-40 sm:h-64 md:h-72 overflow-hidden bg-black/60">
                     <img
                       src={art.imageUrl}
                       alt={art.title}
@@ -131,7 +131,7 @@ export default function SketchGallery({ onSelectArtwork }) {
                         <Eye size={13} /> Inspect Artwork
                       </span>
                     </div>
-                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-black/85 border border-white/10 backdrop-blur-md font-['Space_Grotesk',monospace] text-[8px] sm:text-[10px] tracking-wider text-[#c5a059] px-2 sm:px-2.5 py-0.5 rounded-full truncate max-w-[85%]">
+                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-black/85 border border-white/10 backdrop-blur-md font-['Space_Grotesk',monospace] text-[8px] sm:text-[10px] tracking-wider text-[#c5a059] px-2 sm:px-2.5 py-0.5 rounded-full truncate max-w-[calc(100%-1rem)]">
                       {art.category}
                     </div>
                     {art.isForSale && (
@@ -162,12 +162,13 @@ export default function SketchGallery({ onSelectArtwork }) {
                   </div>
                 </div>
 
-                <div className="px-3 pb-3 sm:px-5 sm:pb-5">
-                  <div className="flex justify-between items-center border-t border-white/5 pt-2 sm:pt-3">
-                    <span className="font-['Space_Grotesk',monospace] text-[10px] sm:text-xs text-[#c5a059] group-hover:translate-x-0.5 transition-transform">
-                      View Story →
+                <div className="px-2.5 pb-2.5 sm:px-5 sm:pb-5">
+                  <div className="flex justify-between items-center border-t border-white/5 pt-2 sm:pt-3 gap-1">
+                    <span className="font-['Space_Grotesk',monospace] text-[10px] sm:text-xs text-[#c5a059] group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
+                      <span className="sm:hidden">View →</span>
+                      <span className="hidden sm:inline">View Story →</span>
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                       {art.isForSale && !art.isSold && (
                         <a
                           href={`https://wa.me/919673400446?text=${encodeURIComponent(

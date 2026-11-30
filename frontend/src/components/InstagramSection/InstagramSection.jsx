@@ -8,17 +8,17 @@ export default function InstagramSection() {
   const igPreviews = (artworks || []).filter((art) => art.imageUrl).slice(0, 4);
 
   return (
-    <section className="py-24 px-6 md:px-12 bg-[#08080c] border-t border-white/5">
+    <section className="py-16 sm:py-24 px-4 sm:px-6 md:px-12 bg-[#08080c] border-t border-white/5">
       <div className="max-w-7xl mx-auto">
         {/* Banner Card */}
-        <div className="bg-gradient-to-br from-[#1c1424]/70 to-[#101018]/70 border border-[#c5a059]/30 rounded-2xl p-8 md:p-12 mb-12 backdrop-blur-md shadow-2xl text-left">
+        <div className="bg-gradient-to-br from-[#1c1424]/70 to-[#101018]/70 border border-[#c5a059]/30 rounded-2xl p-5 sm:p-8 md:p-12 mb-8 sm:mb-12 backdrop-blur-md shadow-2xl text-left">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 font-['Space_Grotesk',monospace] text-xs tracking-wider text-[#c5a059] bg-[#c5a059]/10 px-3.5 py-1.5 rounded-full mb-4">
+            <div className="inline-flex items-center gap-2 font-['Space_Grotesk',monospace] text-[10px] sm:text-xs tracking-wider text-[#c5a059] bg-[#c5a059]/10 px-3 sm:px-3.5 py-1.5 rounded-full mb-4">
               <InstagramIcon size={15} />
               <span>OFFICIAL INSTAGRAM COMMUNITY</span>
             </div>
 
-            <h2 className="font-['Bebas_Neue',sans-serif] text-4xl md:text-6xl tracking-wider text-white leading-none mb-4">
+            <h2 className="font-['Bebas_Neue',sans-serif] text-3xl sm:text-4xl md:text-6xl tracking-wider text-white leading-none mb-4 break-words">
               FOLLOW <span className="bg-gradient-to-r from-[#e8c985] to-[#c5a059] bg-clip-text text-transparent">{ARTIST_INFO.instagramUsername.toUpperCase()}</span>
             </h2>
 
@@ -47,14 +47,14 @@ export default function InstagramSection() {
 
         {/* Live Instagram Previews Grid or Community Cards */}
         {igPreviews.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
             {igPreviews.map((post) => (
               <a
                 key={post.id}
                 href={post.instagramPostUrl || ARTIST_INFO.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative rounded-xl overflow-hidden h-64 bg-[#111116] border border-white/10 group block text-center"
+                className="relative rounded-xl overflow-hidden h-44 sm:h-64 bg-[#111116] border border-white/10 group block text-center"
                 title={`View ${post.title} on Instagram`}
               >
                 <img
