@@ -12,6 +12,7 @@ import { saveInquiry } from '../../utils/inquiryStorage';
 import { buildCommissionUrl } from '../../utils/whatsapp';
 import { inquiryApi } from '../../api/apiClient';
 import { useNotification } from '../../context/notificationStore';
+import { compressImageFile } from '../../utils/imageCompression';
 
 export default function EnquirySection() {
   const notify = useNotification();
@@ -26,6 +27,8 @@ export default function EnquirySection() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [fileError, setFileError] = useState('');
+  const [isCompressingImage, setIsCompressingImage] = useState(false);
+  const [compressionInfo, setCompressionInfo] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -39,17 +42,28 @@ export default function EnquirySection() {
     };
   }, [previewUrl]);
 
-  const handleFileAccepted = (file) => {
+  const handleFileAccepted = async (file) => {
     setFileError('');
-    setSelectedFile(file);
+    setIsCompressingImage(true);
+    try {
+      const result = await compressImageFile(file, {
+        maxDimension: 2400,
+        quality: 0.88
+      });
+      setSelectedFile(result.file);
+      setCompressionInfo(result);
 
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPreviewUrl(URL.createObjectURL(file));
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(URL.createObjectURL(result.file));
+    } finally {
+      setIsCompressingImage(false);
+    }
   };
 
   const handleRemoveFile = () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedFile(null);
+    setCompressionInfo(null);
     setPreviewUrl(null);
     setFileError('');
   };
@@ -338,11 +352,13 @@ export default function EnquirySection() {
                     accept="image/*"
                     maxSizeMB={20}
                     title="Click to Choose or Drag Photo Here"
-                    subtitle="Supports High-Resolution JPG, PNG, WebP"
+                    subtitle="Supports High-Resolution JPG, PNG, WebP (auto-optimized)"
                     selectedFile={selectedFile}
                     previewUrl={previewUrl}
                     previewLabel="Photo Selected"
                     showImagePreview
+                    isCompressing={isCompressingImage}
+                    compressionInfo={compressionInfo}
                     onFileAccepted={handleFileAccepted}
                     onClear={handleRemoveFile}
                     onValidationError={(msg) => {
@@ -417,7 +433,7 @@ export default function EnquirySection() {
 
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isCompressingImage}
                   className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#e8c985] to-[#c5a059] hover:from-[#f5dca2] hover:to-[#e8c985] text-black font-semibold text-sm py-3.5 rounded-lg shadow-lg shadow-[#c5a059]/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer mt-2 disabled:opacity-50"
                 >
                   <MessageSquare size={16} />

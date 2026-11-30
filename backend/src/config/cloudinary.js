@@ -23,6 +23,10 @@ const uploadToCloudinary = async (filePath, folder = "tlarts/general", resourceT
             unique_filename: true
         };
 
+        if (resourceType === "image") {
+            options.transformation = [{ width: 2400, height: 2400, crop: "limit" }];
+        }
+
         const result = await cloudinary.uploader.upload(filePath, options);
 
         // Delete temporary local file after successful Cloudinary upload

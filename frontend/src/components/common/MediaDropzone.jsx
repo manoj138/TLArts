@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { Upload, Check, X } from 'lucide-react';
+import { Upload, Check, X, Loader2 } from 'lucide-react';
+import { formatFileSize } from '../../utils/imageCompression';
 
 /**
  * Reusable file upload dropzone with MIME/size validation, optional preview, and clear button.
@@ -13,6 +14,8 @@ export default function MediaDropzone({
   previewUrl = '',
   previewLabel = 'File Selected',
   showImagePreview = false,
+  isCompressing = false,
+  compressionInfo = null,
   onFileAccepted,
   onClear,
   onValidationError,
@@ -47,6 +50,17 @@ export default function MediaDropzone({
     onClear?.();
   };
 
+  if (isCompressing) {
+    return (
+      <div
+        className={`flex items-center justify-center gap-2.5 p-5 ${containerClassName} border-2 border-dashed border-[#c5a059]/40 rounded-xl`}
+      >
+        <Loader2 size={18} className="text-[#c5a059] animate-spin shrink-0" />
+        <span className="text-xs text-slate-200 font-medium">Optimizing image size...</span>
+      </div>
+    );
+  }
+
   if (showImagePreview && previewUrl) {
     return (
       <div
@@ -67,8 +81,10 @@ export default function MediaDropzone({
               {selectedFile?.name || 'Uploaded image'}
             </span>
             {selectedFile?.size && (
-              <span className="text-[10px] text-slate-500 font-mono">
-                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
+              <span className="text-[10px] text-slate-500 font-mono block truncate">
+                {compressionInfo?.wasCompressed
+                  ? `${formatFileSize(selectedFile.size)} (compressed from ${formatFileSize(compressionInfo.originalSize)})`
+                  : formatFileSize(selectedFile.size)}
               </span>
             )}
           </div>

@@ -18,6 +18,7 @@ import MediaDropzone from '../common/MediaDropzone';
 import PresetOrCustomSelect from './PresetOrCustomSelect';
 import { useNotification } from '../../context/notificationStore';
 import { ARTWORK_CATEGORIES, MEDIUM_OPTIONS, DIMENSION_OPTIONS } from '../../data/artworks';
+import { compressImageFile } from '../../utils/imageCompression';
 
 export default function SketchesManagerTab({
   artworks,
@@ -52,6 +53,8 @@ export default function SketchesManagerTab({
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [isPublishing, setIsPublishing] = useState(false);
+  const [isCompressingImage, setIsCompressingImage] = useState(false);
+  const [compressionInfo, setCompressionInfo] = useState(null);
   const [filterCat, setFilterCat] = useState('All');
 
   const handleCancelEdit = () => {
@@ -66,6 +69,8 @@ export default function SketchesManagerTab({
     setImageUrl('');
     setImagePreview('');
     setArtworkFile(null);
+    setCompressionInfo(null);
+    setIsCompressingImage(false);
     setInstagramPostUrl('');
     setIsFeatured(true);
     setIsForSale(false);
@@ -89,6 +94,8 @@ export default function SketchesManagerTab({
     setImageUrl(art.imageUrl || '');
     setImagePreview(art.imageUrl || '');
     setArtworkFile(null);
+    setCompressionInfo(null);
+    setIsCompressingImage(false);
     setInstagramPostUrl(art.instagramPostUrl || '');
     setIsFeatured(art.isFeatured ?? true);
     setIsForSale(art.isForSale ?? false);
@@ -123,19 +130,30 @@ export default function SketchesManagerTab({
     }
   };
 
-  const handleImageAccepted = (file) => {
+  const handleImageAccepted = async (file) => {
     setError('');
-    setArtworkFile(file);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result);
-      setImageUrl(reader.result);
-    };
-    reader.readAsDataURL(file);
+    setIsCompressingImage(true);
+    try {
+      const result = await compressImageFile(file, {
+        maxDimension: 1920,
+        quality: 0.82
+      });
+      setArtworkFile(result.file);
+      setCompressionInfo(result);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+        setImageUrl(reader.result);
+      };
+      reader.readAsDataURL(result.file);
+    } finally {
+      setIsCompressingImage(false);
+    }
   };
 
   const handleClearImage = () => {
     setArtworkFile(null);
+    setCompressionInfo(null);
     if (imageUrl.startsWith('data:')) {
       setImageUrl('');
       setImagePreview('');
@@ -147,6 +165,7 @@ export default function SketchesManagerTab({
     setImageUrl(url);
     setImagePreview(url);
     setArtworkFile(null);
+    setCompressionInfo(null);
   };
 
   const handlePublish = async (e) => {
@@ -457,11 +476,13 @@ export default function SketchesManagerTab({
                   accept="image/*"
                   maxSizeMB={20}
                   title="Upload From Your Computer"
-                  subtitle="JPG, PNG, WebP up to 20MB"
+                  subtitle="JPG, PNG, WebP up to 20MB (auto-compressed)"
                   selectedFile={artworkFile}
                   previewUrl={artworkFile ? imagePreview : ''}
                   previewLabel="Artwork Selected"
                   showImagePreview={Boolean(artworkFile && imagePreview)}
+                  isCompressing={isCompressingImage}
+                  compressionInfo={compressionInfo}
                   onFileAccepted={handleImageAccepted}
                   onClear={handleClearImage}
                   onValidationError={(msg) => {
@@ -612,7 +633,7 @@ export default function SketchesManagerTab({
             <div className="flex flex-col sm:flex-row gap-4 pt-2">
               <button
                 type="submit"
-                disabled={isPublishing}
+                disabled={isPublishing || isCompressingImage}
                 className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#e8c985] to-[#c5a059] hover:from-[#f5dca2] hover:to-[#e8c985] text-black font-semibold text-sm py-3.5 rounded-xl shadow-xl shadow-[#c5a059]/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               >
                 {isPublishing ? (

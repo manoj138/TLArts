@@ -1,5 +1,5 @@
 const Artwork = require("../modals/Artwork");
-const { deleteUploadedFiles } = require("../helpers/deleteUploadFiles");
+const { deleteUploadedFiles, safeUnlink } = require("../helpers/deleteUploadFiles");
 const { uploadToCloudinary, deleteFromCloudinary } = require("../config/cloudinary");
 const { handle200, handle201 } = require("../helpers/successHandler");
 const { handle404, handle422, handle500, formatMongooseError } = require("../helpers/errorHandler");
@@ -84,6 +84,7 @@ const createArtwork = async (req, res) => {
         } = req.body;
 
         if (!title || !category || !medium) {
+            if (req.file?.path) safeUnlink(req.file.path);
             return handle422(res, {
                 title: !title ? "Title is required" : undefined,
                 category: !category ? "Category is required" : undefined,

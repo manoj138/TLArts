@@ -1,5 +1,5 @@
 const Inquiry = require("../modals/Inquiry");
-const { deleteUploadedFiles } = require("../helpers/deleteUploadFiles");
+const { deleteUploadedFiles, safeUnlink } = require("../helpers/deleteUploadFiles");
 const { uploadToCloudinary, deleteFromCloudinary } = require("../config/cloudinary");
 const { handle200, handle201 } = require("../helpers/successHandler");
 const { handle404, handle422, handle500, formatMongooseError } = require("../helpers/errorHandler");
@@ -12,9 +12,11 @@ const createInquiry = async (req, res) => {
         const { name, contact, sketchType, size, message } = req.body;
 
         if (!name || !name.trim()) {
+            if (req.file?.path) safeUnlink(req.file.path);
             return handle422(res, { name: "Name is required." });
         }
         if (!contact || !contact.trim()) {
+            if (req.file?.path) safeUnlink(req.file.path);
             return handle422(res, { contact: "Email or phone number is required." });
         }
 
