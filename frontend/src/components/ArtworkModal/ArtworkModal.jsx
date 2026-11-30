@@ -180,13 +180,13 @@ export default function ArtworkModal({ artwork, onClose }) {
             )}
 
             {/* Instagram Redirection Banner */}
-            <div className="bg-gradient-to-br from-[#1c1424] to-[#101018] border border-[#c5a059]/30 rounded-xl p-4 space-y-3">
-              <div>
-                <strong className="font-['Bebas_Neue',sans-serif] text-lg text-white tracking-wide block">
+            <div className="bg-gradient-to-br from-[#1c1424] to-[#101018] border border-[#c5a059]/30 rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+              <div className="min-w-0">
+                <strong className="font-['Bebas_Neue',sans-serif] text-base text-white tracking-wide block leading-tight">
                   View on Instagram
                 </strong>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  See process timelapses, client reactions, and commentary on @artist_tushar_02.
+                <p className="text-[11px] text-slate-400 truncate">
+                  Process timelapses &amp; reactions on @artist_tushar_02.
                 </p>
               </div>
 
@@ -194,11 +194,11 @@ export default function ArtworkModal({ artwork, onClose }) {
                 href={artwork.instagramPostUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#e8c985] to-[#c5a059] hover:from-[#f5dca2] hover:to-[#e8c985] text-black font-semibold text-xs py-3 rounded-lg shadow-lg shadow-[#c5a059]/20 transition-all cursor-pointer"
+                className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#e8c985] to-[#c5a059] hover:from-[#f5dca2] hover:to-[#e8c985] text-black font-semibold text-xs py-2 px-3.5 rounded-lg shadow-lg shadow-[#c5a059]/20 transition-all cursor-pointer whitespace-nowrap"
               >
-                <InstagramIcon size={15} />
+                <InstagramIcon size={14} />
                 <span>View Original Post</span>
-                <ExternalLink size={13} />
+                <ExternalLink size={12} />
               </a>
             </div>
           </div>
