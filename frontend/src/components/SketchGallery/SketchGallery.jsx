@@ -144,53 +144,54 @@ export default function SketchGallery({ onSelectArtwork }) {
                     <h3 className="font-['Bebas_Neue',sans-serif] text-base sm:text-xl text-white tracking-wide mb-0.5 sm:mb-1 line-clamp-1">
                       {art.title}
                     </h3>
-                    <p className="text-[10px] sm:text-xs text-slate-400 truncate mb-2 sm:mb-4">
+                    <p className="text-[10px] sm:text-xs text-slate-400 truncate">
                       {art.medium}
                     </p>
                   </div>
                 </div>
 
-                <div className="px-2.5 pb-2.5 sm:px-5 sm:pb-5 space-y-2 sm:space-y-2.5">
-                  <div className="flex justify-between items-center border-t border-white/5 pt-2 sm:pt-3 gap-1">
-                    <span className="font-['Space_Grotesk',monospace] text-[10px] sm:text-xs text-[#c5a059] group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
-                      <span className="sm:hidden">View →</span>
-                      <span className="hidden sm:inline">View Story →</span>
-                    </span>
+                <div className="px-2.5 pb-2.5 sm:px-5 sm:pb-5">
+                  <div className="flex items-center justify-between border-t border-white/5 pt-2 sm:pt-3 gap-2">
+                    {art.isForSale ? (
+                      !art.isSold ? (
+                        <a
+                          href={`https://wa.me/919673400446?text=${encodeURIComponent(
+                            `🎨 *Tushar Arts Inquiry*\nHello Tushar! I want to purchase your original sketch "${art.title}" (₹${(art.price || 0).toLocaleString('en-IN')}). Please share payment & shipping details.`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-w-0 flex items-center justify-center gap-1.5 bg-emerald-500/15 hover:bg-[#25D366] text-emerald-300 hover:text-white border border-emerald-500/40 hover:border-[#25D366] py-1.5 sm:py-2 px-2 rounded-lg text-[10px] sm:text-xs font-mono font-semibold transition-all duration-200 shadow-sm whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                          title="Buy Original Artwork via WhatsApp"
+                        >
+                          <MessageCircle size={13} className="shrink-0" />
+                          <span className="truncate">
+                            Buy Now • ₹{(art.price || 0).toLocaleString('en-IN')}
+                          </span>
+                        </a>
+                      ) : (
+                        <div className="flex-1 text-center py-1.5 sm:py-2 px-2.5 rounded-lg text-[10px] sm:text-xs font-mono font-semibold bg-rose-950/40 text-rose-300 border border-rose-500/30">
+                          Sold Out
+                        </div>
+                      )
+                    ) : (
+                      <span className="text-[10px] sm:text-xs font-mono text-slate-500 truncate">
+                        Studio Showcase
+                      </span>
+                    )}
+
                     <a
                       href={art.instagramPostUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-slate-500 hover:text-[#c5a059] p-0.5 sm:p-1 transition-colors shrink-0"
+                      className="text-slate-400 hover:text-[#c5a059] bg-white/5 hover:bg-[#c5a059]/10 border border-white/10 hover:border-[#c5a059]/40 p-1.5 sm:p-2 rounded-lg transition-colors shrink-0"
                       onClick={(e) => e.stopPropagation()}
                       title="Open on Instagram"
+                      aria-label="Open on Instagram"
                     >
-                      <InstagramIcon size={13} />
+                      <InstagramIcon size={14} />
                     </a>
                   </div>
-
-                  {art.isForSale && (
-                    !art.isSold ? (
-                      <a
-                        href={`https://wa.me/919673400446?text=${encodeURIComponent(
-                          `🎨 *Tushar Arts Inquiry*\nHello Tushar! I want to purchase your original sketch "${art.title}" (₹${(art.price || 0).toLocaleString('en-IN')}). Please share payment & shipping details.`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-1.5 bg-emerald-500/15 hover:bg-[#25D366] text-emerald-300 hover:text-white border border-emerald-500/40 hover:border-[#25D366] py-1.5 sm:py-2 px-2.5 rounded-lg text-[10px] sm:text-xs font-mono font-semibold transition-all duration-200 shadow-sm whitespace-nowrap"
-                        onClick={(e) => e.stopPropagation()}
-                        title="Buy Original Artwork via WhatsApp"
-                      >
-                        <MessageCircle size={13} className="shrink-0" />
-                        <span className="truncate">
-                          Buy Now • ₹{(art.price || 0).toLocaleString('en-IN')}
-                        </span>
-                      </a>
-                    ) : (
-                      <div className="w-full text-center py-1.5 sm:py-2 px-2.5 rounded-lg text-[10px] sm:text-xs font-mono font-semibold bg-rose-950/40 text-rose-300 border border-rose-500/30">
-                        Sold Out
-                      </div>
-                    )
-                  )}
                 </div>
               </div>
             ))}
