@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Search, Filter, Eye, X, MessageCircle } from 'lucide-react';
+import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { Search, Filter, Eye, X, MessageCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
 import { ARTWORK_CATEGORIES } from '../../data/artworks';
 import { useArtworks } from '../../context/ArtworkContext';
@@ -8,6 +8,29 @@ export default function SketchGallery({ onSelectArtwork }) {
   const { artworks } = useArtworks();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const pillsRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollButtons = useCallback(() => {
+    const el = pillsRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(updateScrollButtons);
+    window.addEventListener('resize', updateScrollButtons);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', updateScrollButtons);
+    };
+  }, [updateScrollButtons]);
+
+  const scrollPills = (direction) => {
+    pillsRef.current?.scrollBy({ left: direction * 220, behavior: 'smooth' });
+  };
 
   // Filter artworks based on category and search query
   const filteredArtworks = useMemo(() => {
@@ -45,35 +68,72 @@ export default function SketchGallery({ onSelectArtwork }) {
           </p>
         </div>
 
-        {/* Filter & Search Bar Toolbar */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6 mb-6 sm:mb-8">
-          {/* Category Filter Pills (Swipeable single-row strip on mobile, wrapped on sm+) */}
-          <div className="flex flex-nowrap overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap sm:overflow-visible gap-1.5 sm:gap-2">
-            {ARTWORK_CATEGORIES.map((cat) => (
+        {/* Unified Single-Row Filter & Search Toolbar */}
+        <div className="bg-[#0f0f17]/90 border border-white/10 rounded-2xl p-2 sm:p-2.5 mb-6 sm:mb-8 flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-3 shadow-xl shadow-black/40">
+          {/* Single-Row Scrollable Category Pill Rail */}
+          <div className="flex-1 min-w-0 flex items-center gap-1.5">
+            {canScrollLeft && (
               <button
-                key={cat}
                 type="button"
-                className={`shrink-0 whitespace-nowrap text-[11px] sm:text-xs md:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-full cursor-pointer transition-all duration-200 ${
-                  selectedCategory === cat
-                    ? 'bg-gradient-to-r from-[#e8c985] to-[#c5a059] text-black font-semibold shadow-md shadow-[#c5a059]/20'
-                    : 'bg-[#161622]/80 text-slate-400 hover:text-white border border-white/10 hover:border-[#c5a059]/30'
-                }`}
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => scrollPills(-1)}
+                className="hidden lg:flex items-center justify-center w-8 h-8 rounded-xl bg-[#161622] hover:bg-[#c5a059]/20 border border-white/10 hover:border-[#c5a059]/40 text-slate-300 hover:text-[#e8c985] transition-colors shrink-0 cursor-pointer"
+                aria-label="Scroll categories left"
               >
-                {cat}
+                <ChevronLeft size={16} />
               </button>
-            ))}
+            )}
+
+            <div
+              ref={pillsRef}
+              onScroll={updateScrollButtons}
+              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0 py-0.5"
+            >
+              {ARTWORK_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`shrink-0 whitespace-nowrap text-[11px] sm:text-xs px-3.5 py-2 rounded-xl cursor-pointer transition-all duration-200 ${
+                    selectedCategory === cat
+                      ? 'bg-gradient-to-r from-[#e8c985] to-[#c5a059] text-black font-semibold shadow-md shadow-[#c5a059]/20'
+                      : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  }`}
+                  onClick={(e) => {
+                    setSelectedCategory(cat);
+                    e.currentTarget.scrollIntoView({
+                      behavior: 'smooth',
+                      inline: 'nearest',
+                      block: 'nearest'
+                    });
+                  }}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {canScrollRight && (
+              <button
+                type="button"
+                onClick={() => scrollPills(1)}
+                className="hidden lg:flex items-center justify-center w-8 h-8 rounded-xl bg-[#161622] hover:bg-[#c5a059]/20 border border-white/10 hover:border-[#c5a059]/40 text-slate-300 hover:text-[#e8c985] transition-colors shrink-0 cursor-pointer"
+                aria-label="Scroll categories right"
+              >
+                <ChevronRight size={16} />
+              </button>
+            )}
           </div>
 
+          <div className="hidden lg:block w-px h-7 bg-white/10 shrink-0" />
+
           {/* Search Input */}
-          <div className="relative w-full lg:w-80 shrink-0">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+          <div className="relative w-full lg:w-72 xl:w-80 shrink-0">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search sketches by title, medium..."
-              className="w-full bg-[#12121a] border border-white/10 focus:border-[#c5a059] rounded-full py-2 pl-9 pr-9 text-xs md:text-sm text-white placeholder-slate-500 outline-none transition-all"
+              className="w-full bg-[#161622] border border-white/10 focus:border-[#c5a059] rounded-xl py-2 pl-9 pr-9 text-xs sm:text-sm text-white placeholder-slate-500 outline-none transition-all"
               aria-label="Search artworks"
             />
             {searchQuery && (
