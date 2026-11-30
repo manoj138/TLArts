@@ -10,15 +10,30 @@ const STORAGE_KEY = 'tlarts_all_artworks_v2';
 const VIDEO_STORAGE_KEY = 'tlarts_all_videos_v2';
 const AUTH_KEY = 'tlarts_owner_auth';
 const TOKEN_KEY = 'tlarts_admin_token';
+const VIEW_KEY = 'tlarts_studio_view';
+const STUDIO_TAB_KEY = 'tlarts_studio_tab';
 
 export function ArtworkProvider({ children }) {
   const [artworks, setArtworks] = useState([]);
   const [videos, setVideos] = useState([]);
-  const [isOwner, setIsOwner] = useState(false);
-  const [currentView, setCurrentView] = useState('portfolio'); // 'portfolio' | 'studio'
+  const [isOwner, setIsOwner] = useState(() => localStorage.getItem(AUTH_KEY) === 'true');
+  const [currentView, setCurrentViewState] = useState(() => {
+    const authed = localStorage.getItem(AUTH_KEY) === 'true';
+    const savedView = localStorage.getItem(VIEW_KEY);
+    return authed && savedView === 'studio' ? 'studio' : 'portfolio';
+  }); // 'portfolio' | 'studio'
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [videosLoading, setVideosLoading] = useState(false);
+
+  const setCurrentView = useCallback((view) => {
+    setCurrentViewState(view);
+    if (view === 'studio') {
+      localStorage.setItem(VIEW_KEY, 'studio');
+    } else {
+      localStorage.removeItem(VIEW_KEY);
+    }
+  }, []);
 
   // Fetch videos from live backend API
   const refreshVideos = useCallback(async () => {
@@ -101,17 +116,23 @@ export function ArtworkProvider({ children }) {
     if (token) {
       authApi.getMe()
         .then(() => setIsOwner(true))
-        .catch(() => {
-          if (storedAuth) setIsOwner(true);
-          else localStorage.removeItem(TOKEN_KEY);
+        .catch((err) => {
+          // Clear expired/invalid JWT token so 401 doesn't repeat on every refresh
+          if (err?.response?.status === 401 || !storedAuth) {
+            localStorage.removeItem(TOKEN_KEY);
+          }
+          if (storedAuth) {
+            setIsOwner(true);
+          } else {
+            localStorage.removeItem(VIEW_KEY);
+            setCurrentView('portfolio');
+          }
         });
-    } else if (storedAuth) {
-      setIsOwner(true);
     }
 
     refreshArtworks();
     refreshVideos();
-  }, [refreshArtworks, refreshVideos]);
+  }, [refreshArtworks, refreshVideos, setCurrentView]);
 
   // Login verification via Backend API with offline fallback
   const verifyPasscode = async (enteredPasscode) => {
@@ -167,6 +188,7 @@ export function ArtworkProvider({ children }) {
     setIsOwner(false);
     localStorage.removeItem(AUTH_KEY);
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(STUDIO_TAB_KEY);
     setCurrentView('portfolio');
   };
 

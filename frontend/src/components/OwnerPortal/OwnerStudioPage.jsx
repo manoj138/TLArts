@@ -245,8 +245,16 @@ export default function OwnerStudioPage() {
     logoutOwner
   } = useArtworks();
 
-  // Active Main Studio Tab
-  const [activeStudioTab, setActiveStudioTab] = useState('artworks'); // 'artworks' | 'videos' | 'inquiries'
+  // Active Main Studio Tab (persisted across refresh)
+  const [activeStudioTab, setActiveStudioTabState] = useState(() => {
+    const saved = localStorage.getItem('tlarts_studio_tab');
+    return saved === 'videos' || saved === 'inquiries' ? saved : 'artworks';
+  }); // 'artworks' | 'videos' | 'inquiries'
+
+  const setActiveStudioTab = (tab) => {
+    setActiveStudioTabState(tab);
+    localStorage.setItem('tlarts_studio_tab', tab);
+  };
 
   // Video Management States
   const [videoTitle, setVideoTitle] = useState('');
