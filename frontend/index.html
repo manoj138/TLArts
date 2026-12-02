@@ -3,7 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/icon.png" />
-    <link rel="preload" as="image" href="/scrolling_images/gemini_generated_video_4f6543f0_gwr_video_mvp_frames/frame_006.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tushar Arts | Tushar Lohar — Realistic Sketch Artist Portfolio</title>
     <meta name="description" content="Tushar Arts — Hyper-Realistic Graphite & Charcoal Portrait Sketch Artist Tushar Lohar. Every Stroke Tells a Story. Book bespoke handmade portrait commissions." />
@@ -12,23 +11,42 @@
 
     <!-- Open Graph / WhatsApp / Facebook Sharing Preview -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tushar-arts.vercel.app/" />
     <meta property="og:title" content="Tushar Arts | Tushar Lohar — Realistic Sketch Artist" />
     <meta property="og:description" content="Every Stroke Tells a Story. Photorealistic handmade pencil & charcoal portraits by Tushar Lohar (@artist_tushar_02)." />
-    <meta property="og:image" content="/icon.png" />
+    <meta property="og:image" content="https://tushar-arts.vercel.app/icon.png" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Tushar Arts | Tushar Lohar — Realistic Sketch Artist" />
     <meta name="twitter:description" content="Every Stroke Tells a Story. Photorealistic handmade pencil & charcoal portraits by Tushar Lohar (@artist_tushar_02)." />
-    <meta property="og:image" content="/icon.png" />
+    <meta name="twitter:image" content="https://tushar-arts.vercel.app/icon.png" />
 
-    <!-- Google Fonts: Bebas Neue, Syne, Outfit, Montserrat, Cinzel, Space Grotesk -->
+    <!-- Google Fonts (Non-blocking load so script execution never stalls on slow networks) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;700;900&family=Montserrat:ital,wght@0,300;0,500;0,700;0,900;1,900&family=Outfit:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;700;900&family=Montserrat:ital,wght@0,300;0,500;0,700;0,900;1,900&family=Outfit:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;700;900&family=Montserrat:ital,wght@0,300;0,500;0,700;0,900;1,900&family=Outfit:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="margin:0;background:#09090d;color:#e2e8f0;">
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#09090d;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;">
+        <div style="width:36px;height:36px;border-radius:9999px;border:2px solid rgba(197,160,89,0.22);border-top-color:#c5a059;animation:tlarts-spin 0.85s linear infinite;"></div>
+        <div style="letter-spacing:0.22em;font-size:13px;font-weight:700;color:#e8c985;">TUSHAR ARTS</div>
+        <div style="font-size:11px;letter-spacing:0.12em;color:#64748b;text-transform:uppercase;">Loading Studio Portfolio...</div>
+      </div>
+      <style>@keyframes tlarts-spin{to{transform:rotate(360deg)}}</style>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

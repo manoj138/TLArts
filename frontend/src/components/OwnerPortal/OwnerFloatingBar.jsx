@@ -1,5 +1,5 @@
 import { LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react';
-import { useArtworks } from '../../context/ArtworkContext';
+import { useArtworks } from '../../context/artworkStore';
 
 export default function OwnerFloatingBar() {
   const { isOwner, openStudio, logoutOwner } = useArtworks();

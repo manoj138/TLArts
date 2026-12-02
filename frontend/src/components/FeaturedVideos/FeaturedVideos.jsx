@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'; 
 import InstagramIcon from '../common/InstagramIcon';
 import EmptyStateCard from '../common/EmptyStateCard';
-import { useArtworks } from '../../context/ArtworkContext';
+import { useArtworks } from '../../context/artworkStore';
 
 // Individual Video Card Component with Hover/Click Play & Sound Toggle
 function VideoCard({ video, onOpenLightbox }) {
@@ -399,7 +399,7 @@ function ReelLightboxModal({
 
 // Main Video Showcase Component (4 or 5 videos in desktop row)
 export default function FeaturedVideos() {
-  const { videos = [] } = useArtworks();
+  const { videos = [], videosLoading } = useArtworks();
   const [activeLightboxIndex, setActiveLightboxIndex] = useState(null);
   const [isModalMuted, setIsModalMuted] = useState(false);
   const [navHeight, setNavHeight] = useState(64);
@@ -490,7 +490,22 @@ export default function FeaturedVideos() {
         </div>
 
         {/* 4 to 5 Videos in Row Grid for Desktop (2 on mobile, 3 on tablet, 4 on lg, 5 on xl) */}
-        {videos.length > 0 ? (
+        {videosLoading && videos.length === 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4 lg:gap-5">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="bg-[#101018] border border-white/10 rounded-2xl overflow-hidden animate-pulse"
+              >
+                <div className="w-full aspect-[9/16] bg-white/5" />
+                <div className="p-3.5 space-y-2">
+                  <div className="h-5 w-3/4 bg-white/10 rounded" />
+                  <div className="h-3 w-full bg-white/5 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : videos.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4 lg:gap-5">
             {videos.map((vid) => (
               <VideoCard

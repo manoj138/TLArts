@@ -5,10 +5,10 @@ import SectionHeader from '../common/SectionHeader';
 import EmptyStateCard from '../common/EmptyStateCard';
 import { ARTWORK_CATEGORIES } from '../../data/artworks';
 import { buildArtworkBuyUrl } from '../../utils/whatsapp';
-import { useArtworks } from '../../context/ArtworkContext';
+import { useArtworks } from '../../context/artworkStore';
 
 export default function SketchGallery({ onSelectArtwork }) {
-  const { artworks } = useArtworks();
+  const { artworks = [], isLoading } = useArtworks();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const pillsRef = useRef(null);
@@ -37,7 +37,9 @@ export default function SketchGallery({ onSelectArtwork }) {
 
   // Filter artworks based on category and search query
   const filteredArtworks = useMemo(() => {
+    const query = searchQuery.toLowerCase();
     return artworks.filter((item) => {
+      if (!item) return false;
       const matchesCategory =
         selectedCategory === 'All'
           ? true
@@ -48,9 +50,10 @@ export default function SketchGallery({ onSelectArtwork }) {
           : item.category === selectedCategory;
 
       const matchesSearch =
-        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.medium.toLowerCase().includes(searchQuery.toLowerCase());
+        !query ||
+        (item.title || '').toLowerCase().includes(query) ||
+        (item.description || '').toLowerCase().includes(query) ||
+        (item.medium || '').toLowerCase().includes(query);
       return matchesCategory && matchesSearch;
     });
   }, [artworks, selectedCategory, searchQuery]);
@@ -159,7 +162,23 @@ export default function SketchGallery({ onSelectArtwork }) {
         </div>
 
         {/* Artworks Grid: 2 columns on mobile, 2 on tablet, 3 on desktop, 4 on xl */}
-        {filteredArtworks.length > 0 ? (
+        {isLoading && artworks.length === 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="bg-[#111118] border border-white/5 rounded-xl overflow-hidden animate-pulse"
+              >
+                <div className="w-full h-40 sm:h-64 md:h-72 bg-white/5" />
+                <div className="p-3 sm:p-5 space-y-2.5">
+                  <div className="h-3 w-16 bg-white/5 rounded" />
+                  <div className="h-5 w-3/4 bg-white/10 rounded" />
+                  <div className="h-3 w-1/2 bg-white/5 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filteredArtworks.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
             {filteredArtworks.map((art) => (
               <div
@@ -195,14 +214,14 @@ export default function SketchGallery({ onSelectArtwork }) {
 
                   <div className="p-3 sm:p-5">
                     <div className="flex justify-between items-center text-[9px] sm:text-[11px] font-['Space_Grotesk',monospace] text-slate-500 mb-1 sm:mb-1.5">
-                      <span>{art.year}</span>
-                      <span>{art.dimensions.split(' ')[0]}</span>
+                      <span>{art.year || ''}</span>
+                      <span>{(art.dimensions || '').split(' ')[0]}</span>
                     </div>
                     <h3 className="font-['Bebas_Neue',sans-serif] text-base sm:text-xl text-white tracking-wide mb-0.5 sm:mb-1 line-clamp-1">
-                      {art.title}
+                      {art.title || 'Untitled Sketch'}
                     </h3>
                     <p className="text-[10px] sm:text-xs text-slate-400 truncate">
-                      {art.medium}
+                      {art.medium || 'Graphite & Charcoal'}
                     </p>
                   </div>
                 </div>

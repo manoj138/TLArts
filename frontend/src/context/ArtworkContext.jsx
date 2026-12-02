@@ -1,10 +1,7 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { ARTWORKS_DATA } from '../data/artworks';
-import { DEFAULT_VIDEOS } from '../data/videos';
+import { useState, useEffect, useCallback } from 'react';
 import { authApi, artworkApi, videoApi, getFullImageUrl } from '../api/apiClient';
 import { useNotification } from './notificationStore';
-
-const ArtworkContext = createContext();
+import { ArtworkContext } from './artworkStore';
 
 const OWNER_PASSCODE = 'TLARTS@02';
 const STORAGE_KEY = 'tlarts_all_artworks_v2';
@@ -14,127 +11,177 @@ const TOKEN_KEY = 'tlarts_admin_token';
 const VIEW_KEY = 'tlarts_studio_view';
 const STUDIO_TAB_KEY = 'tlarts_studio_tab';
 
+function safeGetStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
+function safeRemoveStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore private-mode storage errors
+  }
+}
+
+function readCachedArray(key) {
+  try {
+    const saved = safeGetStorage(key);
+    if (!saved) return [];
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.error(`Error parsing local cache (${key}):`, err);
+    return [];
+  }
+}
+
+function formatArtworkItem(art) {
+  return {
+    ...art,
+    id: art._id || art.id,
+    imageUrl: getFullImageUrl(art.imageUrl)
+  };
+}
+
+function formatVideoItem(v) {
+  return {
+    ...v,
+    id: v._id || v.id,
+    videoUrl: getFullImageUrl(v.videoUrl),
+    thumbnailUrl: getFullImageUrl(v.thumbnailUrl)
+  };
+}
+
+async function fetchArtworksOrCache() {
+  try {
+    const liveArtworks = await artworkApi.getAll();
+    if (Array.isArray(liveArtworks)) {
+      const formatted = liveArtworks.map(formatArtworkItem);
+      safeSetStorage(STORAGE_KEY, JSON.stringify(formatted));
+      return formatted;
+    }
+  } catch (e) {
+    console.warn('Backend artworks fetch notice:', e.message);
+  }
+  return readCachedArray(STORAGE_KEY);
+}
+
+async function fetchVideosOrCache() {
+  try {
+    const liveVideos = await videoApi.getAll();
+    if (Array.isArray(liveVideos)) {
+      const formatted = liveVideos.map(formatVideoItem);
+      safeSetStorage(VIDEO_STORAGE_KEY, JSON.stringify(formatted));
+      return formatted;
+    }
+  } catch (e) {
+    console.warn('Backend videos fetch notice:', e.message);
+  }
+  return readCachedArray(VIDEO_STORAGE_KEY);
+}
+
 export function ArtworkProvider({ children }) {
   const notify = useNotification();
-  const [artworks, setArtworks] = useState([]);
-  const [videos, setVideos] = useState([]);
-  const [isOwner, setIsOwner] = useState(() => localStorage.getItem(AUTH_KEY) === 'true');
+  const [artworks, setArtworks] = useState(() => readCachedArray(STORAGE_KEY));
+  const [videos, setVideos] = useState(() => readCachedArray(VIDEO_STORAGE_KEY));
+  const [isOwner, setIsOwner] = useState(() => safeGetStorage(AUTH_KEY) === 'true');
   const [currentView, setCurrentViewState] = useState(() => {
-    const authed = localStorage.getItem(AUTH_KEY) === 'true';
-    const savedView = localStorage.getItem(VIEW_KEY);
+    const authed = safeGetStorage(AUTH_KEY) === 'true';
+    const savedView = safeGetStorage(VIEW_KEY);
     return authed && savedView === 'studio' ? 'studio' : 'portfolio';
   }); // 'portfolio' | 'studio'
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [videosLoading, setVideosLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [videosLoading, setVideosLoading] = useState(true);
 
   const setCurrentView = useCallback((view) => {
     setCurrentViewState(view);
     if (view === 'studio') {
-      localStorage.setItem(VIEW_KEY, 'studio');
+      safeSetStorage(VIEW_KEY, 'studio');
     } else {
-      localStorage.removeItem(VIEW_KEY);
+      safeRemoveStorage(VIEW_KEY);
     }
   }, []);
 
-  // Fetch videos from live backend API
+  // Manual refresh triggers for Owner Studio actions
   const refreshVideos = useCallback(async () => {
+    setVideosLoading(true);
     try {
-      setVideosLoading(true);
-      const liveVideos = await videoApi.getAll();
-      if (Array.isArray(liveVideos)) {
-        const formatted = liveVideos.map((v) => ({
-          ...v,
-          id: v._id || v.id,
-          videoUrl: getFullImageUrl(v.videoUrl),
-          thumbnailUrl: getFullImageUrl(v.thumbnailUrl)
-        }));
-        setVideos(formatted);
-        localStorage.setItem(VIDEO_STORAGE_KEY, JSON.stringify(formatted));
-        return;
-      }
-    } catch (e) {
-      console.warn('Backend videos fetch notice:', e.message);
+      const items = await fetchVideosOrCache();
+      setVideos(items);
     } finally {
       setVideosLoading(false);
     }
-
-    try {
-      const saved = localStorage.getItem(VIDEO_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setVideos(parsed);
-          return;
-        }
-      }
-    } catch (err) {
-      console.error('Error parsing local videos:', err);
-    }
-    setVideos([]);
   }, []);
 
-  // Fetch artworks from live backend API
   const refreshArtworks = useCallback(async () => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      const liveArtworks = await artworkApi.getAll();
-      if (Array.isArray(liveArtworks)) {
-        const formatted = liveArtworks.map((art) => ({
-          ...art,
-          id: art._id || art.id,
-          imageUrl: getFullImageUrl(art.imageUrl)
-        }));
-        setArtworks(formatted);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(formatted));
-        return;
-      }
-    } catch (e) {
-      console.warn('Backend artworks fetch notice:', e.message);
+      const items = await fetchArtworksOrCache();
+      setArtworks(items);
     } finally {
       setIsLoading(false);
     }
-
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setArtworks(parsed);
-          return;
-        }
-      }
-    } catch (err) {
-      console.error('Error parsing local artworks:', err);
-    }
-    setArtworks([]);
   }, []);
 
-  // Check auth session & load artworks on mount
+  // Check auth session & load artworks/videos on mount
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    const storedAuth = localStorage.getItem(AUTH_KEY) === 'true';
+    let cancelled = false;
+    const token = safeGetStorage(TOKEN_KEY);
+    const storedAuth = safeGetStorage(AUTH_KEY) === 'true';
 
     if (token) {
       authApi.getMe()
-        .then(() => setIsOwner(true))
+        .then(() => {
+          if (!cancelled) setIsOwner(true);
+        })
         .catch((err) => {
           // Clear expired/invalid JWT token so 401 doesn't repeat on every refresh
           if (err?.response?.status === 401 || !storedAuth) {
-            localStorage.removeItem(TOKEN_KEY);
+            safeRemoveStorage(TOKEN_KEY);
           }
+          if (cancelled) return;
           if (storedAuth) {
             setIsOwner(true);
           } else {
-            localStorage.removeItem(VIEW_KEY);
+            safeRemoveStorage(VIEW_KEY);
             setCurrentView('portfolio');
           }
         });
     }
 
-    refreshArtworks();
-    refreshVideos();
-  }, [refreshArtworks, refreshVideos, setCurrentView]);
+    fetchArtworksOrCache()
+      .then((items) => {
+        if (!cancelled) setArtworks(items);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    fetchVideosOrCache()
+      .then((items) => {
+        if (!cancelled) setVideos(items);
+      })
+      .finally(() => {
+        if (!cancelled) setVideosLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [setCurrentView]);
 
   // Login verification via Backend API with offline fallback
   const verifyPasscode = async (enteredPasscode) => {
@@ -142,8 +189,8 @@ export function ArtworkProvider({ children }) {
     try {
       const response = await authApi.login({ passcode: code });
       if (response && response.data && response.data.token) {
-        localStorage.setItem(TOKEN_KEY, response.data.token);
-        localStorage.setItem(AUTH_KEY, 'true');
+        safeSetStorage(TOKEN_KEY, response.data.token);
+        safeSetStorage(AUTH_KEY, 'true');
         setIsOwner(true);
         setIsAuthModalOpen(false);
         setCurrentView('studio');
@@ -153,7 +200,7 @@ export function ArtworkProvider({ children }) {
       console.warn('Backend login attempt error, checking fallback passcode:', apiError.message);
       // Offline / Direct fallback for owner passcode
       if (code === OWNER_PASSCODE) {
-        localStorage.setItem(AUTH_KEY, 'true');
+        safeSetStorage(AUTH_KEY, 'true');
         setIsOwner(true);
         setIsAuthModalOpen(false);
         setCurrentView('studio');
@@ -164,7 +211,7 @@ export function ArtworkProvider({ children }) {
     }
 
     if (code === OWNER_PASSCODE) {
-      localStorage.setItem(AUTH_KEY, 'true');
+      safeSetStorage(AUTH_KEY, 'true');
       setIsOwner(true);
       setIsAuthModalOpen(false);
       setCurrentView('studio');
@@ -188,9 +235,9 @@ export function ArtworkProvider({ children }) {
 
   const logoutOwner = () => {
     setIsOwner(false);
-    localStorage.removeItem(AUTH_KEY);
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(STUDIO_TAB_KEY);
+    safeRemoveStorage(AUTH_KEY);
+    safeRemoveStorage(TOKEN_KEY);
+    safeRemoveStorage(STUDIO_TAB_KEY);
     setCurrentView('portfolio');
     notify.info('Logged Out', 'Exited Owner Studio safely.');
   };
@@ -221,9 +268,7 @@ export function ArtworkProvider({ children }) {
       const created = await artworkApi.create(formData);
       if (created) {
         const formatted = {
-          ...created,
-          id: created._id || created.id,
-          imageUrl: getFullImageUrl(created.imageUrl),
+          ...formatArtworkItem(created),
           _cloudSaved: true
         };
         setArtworks((prev) => [formatted, ...prev]);
@@ -246,7 +291,7 @@ export function ArtworkProvider({ children }) {
 
     setArtworks((prev) => {
       const updated = [artworkEntry, ...prev];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      safeSetStorage(STORAGE_KEY, JSON.stringify(updated));
       return updated;
     });
 
@@ -272,9 +317,7 @@ export function ArtworkProvider({ children }) {
         const updated = await artworkApi.update(id, formData);
         if (updated) {
           const formatted = {
-            ...updated,
-            id: updated._id || updated.id,
-            imageUrl: getFullImageUrl(updated.imageUrl),
+            ...formatArtworkItem(updated),
             _cloudSaved: true
           };
           setArtworks((prev) => prev.map((art) => (art.id === id ? formatted : art)));
@@ -293,7 +336,7 @@ export function ArtworkProvider({ children }) {
         localUpdated = { ...art, ...updatedFields, _cloudSaved: false, _error: backendError };
         return localUpdated;
       });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      safeSetStorage(STORAGE_KEY, JSON.stringify(updated));
       return updated;
     });
     return localUpdated || { id, ...updatedFields, _cloudSaved: false, _error: backendError };
@@ -312,7 +355,7 @@ export function ArtworkProvider({ children }) {
 
     setArtworks((prev) => {
       const updated = prev.filter((art) => art.id !== id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      safeSetStorage(STORAGE_KEY, JSON.stringify(updated));
       return updated;
     });
   };
@@ -342,10 +385,7 @@ export function ArtworkProvider({ children }) {
       const created = await videoApi.create(formData);
       if (created) {
         const formatted = {
-          ...created,
-          id: created._id || created.id,
-          videoUrl: getFullImageUrl(created.videoUrl),
-          thumbnailUrl: getFullImageUrl(created.thumbnailUrl),
+          ...formatVideoItem(created),
           _cloudSaved: true
         };
         setVideos((prev) => [formatted, ...prev]);
@@ -364,7 +404,7 @@ export function ArtworkProvider({ children }) {
     };
     setVideos((prev) => {
       const updated = [vidEntry, ...prev];
-      localStorage.setItem(VIDEO_STORAGE_KEY, JSON.stringify(updated));
+      safeSetStorage(VIDEO_STORAGE_KEY, JSON.stringify(updated));
       return updated;
     });
     return vidEntry;
@@ -382,7 +422,7 @@ export function ArtworkProvider({ children }) {
 
     setVideos((prev) => {
       const updated = prev.filter((v) => v.id !== id);
-      localStorage.setItem(VIDEO_STORAGE_KEY, JSON.stringify(updated));
+      safeSetStorage(VIDEO_STORAGE_KEY, JSON.stringify(updated));
       return updated;
     });
   };
@@ -390,7 +430,7 @@ export function ArtworkProvider({ children }) {
   // Reset / Clear local portfolio cache
   const resetToDefaultArtworks = () => {
     setArtworks([]);
-    localStorage.removeItem(STORAGE_KEY);
+    safeRemoveStorage(STORAGE_KEY);
   };
 
   return (
@@ -424,12 +464,4 @@ export function ArtworkProvider({ children }) {
       {children}
     </ArtworkContext.Provider>
   );
-}
-
-export function useArtworks() {
-  const context = useContext(ArtworkContext);
-  if (!context) {
-    throw new Error('useArtworks must be used within an ArtworkProvider');
-  }
-  return context;
 }

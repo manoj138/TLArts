@@ -2,7 +2,7 @@ import { useRef, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
 import { ARTIST_INFO } from '../../data/artworks';
-import { useArtworks } from '../../context/ArtworkContext';
+import { useArtworks } from '../../context/artworkStore';
 
 export default function Footer() {
   const { openStudio } = useArtworks();

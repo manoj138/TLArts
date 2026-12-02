@@ -15,6 +15,32 @@ const BASE_PATH = '/scrolling_images/gemini_generated_video_4f6543f0_gwr_video_m
 const TOTAL_FRAMES = FRAME_FILES.length;
 const MAX_HERO_WHEEL_STEP = 90;
 const IDLE_NUDGE_DELAY_MS = 3000;
+const FRAME_BATCH_CONCURRENCY = 3;
+
+const buildLoadQueue = () => {
+  const saveData = Boolean(typeof navigator !== 'undefined' && navigator.connection?.saveData);
+  const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+
+  let indices;
+  if (saveData) {
+    indices = [0, Math.floor((TOTAL_FRAMES - 1) / 2), TOTAL_FRAMES - 1];
+  } else if (isCompactViewport) {
+    indices = [];
+    for (let i = 0; i < TOTAL_FRAMES; i += 2) indices.push(i);
+    if (indices[indices.length - 1] !== TOTAL_FRAMES - 1) {
+      indices.push(TOTAL_FRAMES - 1);
+    }
+  } else {
+    indices = Array.from({ length: TOTAL_FRAMES }, (_, i) => i);
+  }
+
+  // Prioritize key chapter frames after frame 0 so early scroll feels responsive immediately
+  const keyFrames = [Math.floor((TOTAL_FRAMES - 1) / 2), TOTAL_FRAMES - 1, 7, 21].filter((idx) =>
+    indices.includes(idx)
+  );
+  const rest = indices.filter((idx) => idx !== 0 && !keyFrames.includes(idx));
+  return [...keyFrames, ...rest];
+};
 
 const isFrameReady = (src) => {
   if (!src) return false;
@@ -117,62 +143,113 @@ export default function HeroScroll() {
     renderFrame(Math.max(0, currentFrameRef.current));
   }, [renderFrame]);
 
-  // Preload & pre-decode all frames in background to eliminate scroll-time JPEG decode stutter
+  // Progressively preload & pre-decode frames: frame 0 first, then small concurrent batches
   useEffect(() => {
     let isMounted = true;
-    const images = [];
+    const images = new Array(TOTAL_FRAMES).fill(null);
     const bitmaps = new Array(TOTAL_FRAMES).fill(null);
+    imagesRef.current = images;
     decodedRef.current = bitmaps;
 
-    FRAME_FILES.forEach((fileName, index) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = `${BASE_PATH}${fileName}`;
+    let queueStarted = false;
+    let fallbackTimerId = null;
 
-      img.onload = () => {
-        if (!isMounted) return;
-
-        if (index === Math.max(0, currentFrameRef.current) || index === 0) {
-          renderFrame(Math.max(0, currentFrameRef.current));
+    const loadSingleFrame = (index, highPriority = false) =>
+      new Promise((resolve) => {
+        if (!isMounted) {
+          resolve();
+          return;
         }
 
-        if (typeof createImageBitmap === 'function') {
-          createImageBitmap(img)
-            .then((bmp) => {
-              if (!isMounted) {
-                bmp.close?.();
-                return;
-              }
-              bitmaps[index] = bmp;
-              if (index === Math.max(0, currentFrameRef.current)) {
-                renderFrame(index);
-              }
-            })
-            .catch(() => {
-              // Keep HTMLImageElement fallback
-            });
-        } else if (typeof img.decode === 'function') {
-          img.decode().catch(() => {});
+        const fileName = FRAME_FILES[index];
+        const img = new Image();
+        img.decoding = 'async';
+        if (highPriority) {
+          img.fetchPriority = 'high';
+        }
+        images[index] = img;
+
+        img.onload = () => {
+          if (!isMounted) {
+            resolve();
+            return;
+          }
+
+          if (index === Math.max(0, currentFrameRef.current) || index === 0) {
+            renderFrame(Math.max(0, currentFrameRef.current));
+          }
+
+          if (typeof createImageBitmap === 'function') {
+            createImageBitmap(img)
+              .then((bmp) => {
+                if (!isMounted) {
+                  bmp.close?.();
+                  return;
+                }
+                bitmaps[index] = bmp;
+                if (index === Math.max(0, currentFrameRef.current)) {
+                  renderFrame(index);
+                }
+              })
+              .catch(() => {
+                // Keep HTMLImageElement fallback
+              })
+              .finally(resolve);
+          } else if (typeof img.decode === 'function') {
+            img.decode().catch(() => {}).finally(resolve);
+          } else {
+            resolve();
+          }
+        };
+
+        img.onerror = () => {
+          console.warn(`Could not load frame: ${fileName}`);
+          resolve();
+        };
+
+        img.src = `${BASE_PATH}${fileName}`;
+      });
+
+    const startRemainingQueue = () => {
+      if (!isMounted || queueStarted) return;
+      queueStarted = true;
+      if (fallbackTimerId !== null) {
+        clearTimeout(fallbackTimerId);
+        fallbackTimerId = null;
+      }
+
+      const queue = buildLoadQueue();
+      let cursor = 0;
+
+      const runWorker = async () => {
+        while (isMounted && cursor < queue.length) {
+          const nextIndex = queue[cursor++];
+          await loadSingleFrame(nextIndex);
         }
       };
 
-      img.onerror = () => {
-        console.warn(`Could not load frame: ${fileName}`);
-      };
+      const workerCount = Math.min(FRAME_BATCH_CONCURRENCY, queue.length);
+      for (let w = 0; w < workerCount; w++) {
+        runWorker();
+      }
+    };
 
-      images.push(img);
-    });
-
-    imagesRef.current = images;
+    // Load initial hero frame immediately without saturating mobile/desktop bandwidth
+    loadSingleFrame(0, true).finally(startRemainingQueue);
+    fallbackTimerId = setTimeout(startRemainingQueue, 1200);
 
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
     return () => {
       isMounted = false;
+      if (fallbackTimerId !== null) {
+        clearTimeout(fallbackTimerId);
+      }
       window.removeEventListener('resize', resizeCanvas);
       bitmaps.forEach((bmp) => bmp?.close?.());
       decodedRef.current = [];
+      imagesRef.current = [];
     };
   }, [renderFrame, resizeCanvas]);
 

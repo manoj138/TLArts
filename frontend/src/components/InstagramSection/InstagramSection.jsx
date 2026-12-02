@@ -1,7 +1,7 @@
 import { ArrowUpRight, Heart, MessageCircle, Sparkles, Film, Palette } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
 import { ARTIST_INFO } from '../../data/artworks';
-import { useArtworks } from '../../context/ArtworkContext';
+import { useArtworks } from '../../context/artworkStore';
 
 export default function InstagramSection() {
   const { artworks } = useArtworks();

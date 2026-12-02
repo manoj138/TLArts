@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ShieldCheck, Lock, X, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import ModalShell from '../common/ModalShell';
-import { useArtworks } from '../../context/ArtworkContext';
+import { useArtworks } from '../../context/artworkStore';
 import { useNotification } from '../../context/notificationStore';
 
 export default function OwnerAuthModal() {

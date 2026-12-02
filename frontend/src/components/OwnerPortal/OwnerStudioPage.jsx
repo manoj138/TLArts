@@ -4,7 +4,7 @@ import StudioHeader from './StudioHeader';
 import SketchesManagerTab from './SketchesManagerTab';
 import VideosManagerTab from './VideosManagerTab';
 import InquiriesManagerTab from './InquiriesManagerTab';
-import { useArtworks } from '../../context/ArtworkContext';
+import { useArtworks } from '../../context/artworkStore';
 import { useNotification } from '../../context/notificationStore';
 import { getInquiries, updateInquiryStatus, deleteInquiry } from '../../utils/inquiryStorage';
 import { inquiryApi, getFullImageUrl } from '../../api/apiClient';
