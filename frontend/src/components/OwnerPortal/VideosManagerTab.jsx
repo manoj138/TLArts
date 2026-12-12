@@ -4,25 +4,31 @@ import {
   Trash2,
   ExternalLink,
   Video as VideoIcon,
-  Film
+  Film,
+  Pencil,
+  X
 } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
 import MediaDropzone from '../common/MediaDropzone';
 import EmptyStateCard from '../common/EmptyStateCard';
 import { useNotification } from '../../context/notificationStore';
+import { formatVideoDuration } from '../../utils/videoDuration';
 
 export default function VideosManagerTab({
   videos,
   addVideo,
+  updateVideo,
   onDeleteVideo
 }) {
   const notify = useNotification();
 
+  const [editingId, setEditingId] = useState(null);
   const [videoTitle, setVideoTitle] = useState('');
   const [videoCategory, setVideoCategory] = useState('Process Timelapse');
-  const [videoDuration, setVideoDuration] = useState('');
+  const [detectedDuration, setDetectedDuration] = useState('');
   const [videoDescription, setVideoDescription] = useState('');
   const [videoUrlInput, setVideoUrlInput] = useState('');
+  const [existingVideoUrl, setExistingVideoUrl] = useState('');
   const [selectedVideoFile, setSelectedVideoFile] = useState(null);
   const [videoLocalPreview, setVideoLocalPreview] = useState('');
   const [videoInstaUrl, setVideoInstaUrl] = useState('');
@@ -35,22 +41,69 @@ export default function VideosManagerTab({
     };
   }, [videoLocalPreview]);
 
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setVideoTitle('');
+    setVideoCategory('Process Timelapse');
+    setDetectedDuration('');
+    setVideoDescription('');
+    setVideoUrlInput('');
+    setExistingVideoUrl('');
+    setSelectedVideoFile(null);
+    if (videoLocalPreview) URL.revokeObjectURL(videoLocalPreview);
+    setVideoLocalPreview('');
+    setVideoInstaUrl('');
+    setVideoErrorMsg('');
+  };
+
+  const handleStartEdit = (vid) => {
+    if (videoLocalPreview) URL.revokeObjectURL(videoLocalPreview);
+    setEditingId(vid.id);
+    setVideoTitle(vid.title || '');
+    setVideoCategory(vid.category || 'Process Timelapse');
+    setDetectedDuration(vid.duration || '');
+    setVideoDescription(vid.description || '');
+    setVideoUrlInput('');
+    setExistingVideoUrl(vid.videoUrl || '');
+    setSelectedVideoFile(null);
+    setVideoLocalPreview('');
+    setVideoInstaUrl(vid.instagramReelUrl || '');
+    setVideoErrorMsg('');
+
+    const formEl = document.getElementById('video-form-section');
+    if (formEl) {
+      formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const handleVideoFileAccepted = (file) => {
     if (videoLocalPreview) URL.revokeObjectURL(videoLocalPreview);
     setVideoErrorMsg('');
+    setDetectedDuration('');
+    setVideoUrlInput('');
     setSelectedVideoFile(file);
     setVideoLocalPreview(URL.createObjectURL(file));
   };
 
+  const handleClearVideoFile = () => {
+    if (videoLocalPreview) URL.revokeObjectURL(videoLocalPreview);
+    setSelectedVideoFile(null);
+    setVideoLocalPreview('');
+    if (!editingId) setDetectedDuration('');
+  };
+
   const handlePublishVideo = async (e) => {
     e.preventDefault();
+    if (videoPublishing) return;
+
+    const isEditing = Boolean(editingId);
     if (!videoTitle.trim()) {
       const msg = 'Video Title is required.';
       setVideoErrorMsg(msg);
       notify.error('Missing Title', msg);
       return;
     }
-    if (!selectedVideoFile && !videoUrlInput.trim()) {
+    if (!isEditing && !selectedVideoFile && !videoUrlInput.trim()) {
       const msg = 'Please upload an MP4 video file or provide a video URL.';
       setVideoErrorMsg(msg);
       notify.error('Missing Video', msg);
@@ -61,25 +114,38 @@ export default function VideosManagerTab({
     setVideoErrorMsg('');
     const publishedTitle = videoTitle.trim();
     const toastId = notify.loading(
-      'Uploading Studio Video...',
-      `Processing "${publishedTitle}" — please wait...`
+      isEditing ? 'Saving Video Changes...' : 'Uploading Studio Video...',
+      isEditing
+        ? `Updating "${publishedTitle}"...`
+        : `Processing "${publishedTitle}" — please wait...`
     );
 
+    const payload = {
+      title: publishedTitle,
+      category: videoCategory,
+      duration: detectedDuration,
+      description: videoDescription.trim(),
+      instagramReelUrl: videoInstaUrl.trim()
+    };
+
+    if (videoUrlInput.trim()) {
+      payload.videoUrl = videoUrlInput.trim();
+    } else if (!isEditing && !selectedVideoFile && existingVideoUrl) {
+      payload.videoUrl = existingVideoUrl;
+    }
+
     try {
-      const saved = await addVideo({
-        title: publishedTitle,
-        category: videoCategory,
-        duration: videoDuration.trim() || '0:45',
-        description: videoDescription.trim(),
-        videoUrl: videoUrlInput.trim(),
-        instagramReelUrl: videoInstaUrl.trim()
-      }, selectedVideoFile);
+      const saved = isEditing
+        ? await updateVideo(editingId, payload, selectedVideoFile)
+        : await addVideo(payload, selectedVideoFile);
 
       if (saved?._cloudSaved) {
         notify.update(toastId, {
           type: 'success',
-          title: 'Video Published Live!',
-          message: `"${publishedTitle}" is now live on your homepage.`
+          title: isEditing ? 'Video Updated!' : 'Video Published Live!',
+          message: isEditing
+            ? `"${publishedTitle}" updated successfully!`
+            : `"${publishedTitle}" is now live on your homepage.`
         });
       } else {
         notify.update(toastId, {
@@ -90,25 +156,21 @@ export default function VideosManagerTab({
         });
       }
 
-      setVideoTitle('');
-      setVideoDuration('');
-      setVideoDescription('');
-      setVideoUrlInput('');
-      setSelectedVideoFile(null);
-      if (videoLocalPreview) URL.revokeObjectURL(videoLocalPreview);
-      setVideoLocalPreview('');
-      setVideoInstaUrl('');
+      handleCancelEdit();
     } catch (err) {
-      setVideoErrorMsg('Failed to publish video: ' + err.message);
+      const actionLabel = isEditing ? 'update' : 'publish';
+      setVideoErrorMsg(`Failed to ${actionLabel} video: ` + err.message);
       notify.update(toastId, {
         type: 'error',
-        title: 'Video Upload Failed',
+        title: isEditing ? 'Video Update Failed' : 'Video Upload Failed',
         message: err.message
       });
     } finally {
       setVideoPublishing(false);
     }
   };
+
+  const activePreviewSrc = videoLocalPreview || videoUrlInput.trim() || existingVideoUrl;
 
   return (
     <div className="space-y-12 animate-in fade-in duration-300 text-left">
@@ -122,10 +184,37 @@ export default function VideosManagerTab({
             Studio Videos & Timelapse Reels ({videos.length})
           </h1>
           <p className="text-xs md:text-sm text-slate-400 max-w-xl mt-1">
-            Upload drawing timelapses, speed sketches, and reels. Uploaded videos appear automatically on the homepage showcase.
+            Upload, edit, or manage drawing timelapses, speed sketches, and reels. Any video duration is automatically detected.
           </p>
         </div>
       </div>
+
+      {/* Active Edit Mode Notification Banner */}
+      {editingId && (
+        <div className="bg-gradient-to-r from-amber-500/15 via-[#c5a059]/15 to-amber-500/15 border border-[#c5a059]/40 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#c5a059]/20 text-[#c5a059] flex items-center justify-center shrink-0">
+              <Pencil size={15} />
+            </div>
+            <div>
+              <span className="text-[10px] font-['Space_Grotesk',monospace] uppercase text-[#c5a059] font-semibold tracking-wider block">
+                EDIT MODE ACTIVE
+              </span>
+              <span className="text-xs text-white">
+                You are editing: <strong>&ldquo;{videoTitle || 'Selected Video'}&rdquo;</strong>
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleCancelEdit}
+            className="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs px-4 py-2 rounded-lg font-mono transition-colors cursor-pointer flex items-center justify-center gap-1.5 w-fit"
+          >
+            <X size={13} />
+            <span>Cancel Edit &amp; Return to Upload Form</span>
+          </button>
+        </div>
+      )}
 
       {/* Video Error Message */}
       {videoErrorMsg && (
@@ -143,13 +232,43 @@ export default function VideosManagerTab({
 
       {/* 2-Column Workspace: Form & Live Player Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Video Upload Form */}
-        <div className="lg:col-span-7 bg-[#0e0e16] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6">
-          <div className="flex items-center gap-2 border-b border-white/10 pb-4">
-            <Film size={20} className="text-[#c5a059]" />
-            <h3 className="font-['Bebas_Neue',sans-serif] text-2xl text-white tracking-wide">
-              Upload New Studio Video
-            </h3>
+        {/* Left Column: Video Upload / Edit Form */}
+        <div
+          id="video-form-section"
+          className="lg:col-span-7 bg-[#0e0e16] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 space-y-6 scroll-mt-24"
+        >
+          <div className="flex items-center justify-between border-b border-white/10 pb-4 gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              {editingId ? (
+                <>
+                  <Pencil size={18} className="text-[#c5a059] shrink-0" />
+                  <h3 className="font-['Bebas_Neue',sans-serif] text-2xl text-white tracking-wide truncate">
+                    Edit Video: {videoTitle || 'Studio Reel'}
+                  </h3>
+                  <span className="bg-[#c5a059]/20 text-[#c5a059] border border-[#c5a059]/40 text-[10px] font-mono px-2 py-0.5 rounded-full uppercase shrink-0">
+                    EDITING
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Film size={20} className="text-[#c5a059] shrink-0" />
+                  <h3 className="font-['Bebas_Neue',sans-serif] text-2xl text-white tracking-wide">
+                    Upload New Studio Video
+                  </h3>
+                </>
+              )}
+            </div>
+
+            {editingId && (
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                className="text-xs text-rose-300 hover:text-white bg-rose-500/15 hover:bg-rose-500/25 px-3 py-1.5 rounded-lg border border-rose-500/30 transition-colors cursor-pointer flex items-center gap-1 font-mono font-medium shrink-0"
+              >
+                <X size={12} />
+                <span>Cancel</span>
+              </button>
+            )}
           </div>
 
           <form onSubmit={handlePublishVideo} className="space-y-5">
@@ -167,37 +286,22 @@ export default function VideosManagerTab({
               />
             </div>
 
-            {/* Category & Duration */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-['Space_Grotesk',monospace] text-xs uppercase tracking-wider text-slate-300 mb-1.5">
-                  Category
-                </label>
-                <select
-                  value={videoCategory}
-                  onChange={(e) => setVideoCategory(e.target.value)}
-                  className="w-full bg-[#141420] border border-white/10 focus:border-[#c5a059] rounded-xl p-3 text-sm text-white outline-none cursor-pointer"
-                >
-                  <option value="Process Timelapse">Process Timelapse</option>
-                  <option value="Speed Drawing">Speed Drawing</option>
-                  <option value="Studio Reel">Studio Reel</option>
-                  <option value="Commission Reveal">Commission Reveal</option>
-                  <option value="Micro-Texture Study">Micro-Texture Study</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-['Space_Grotesk',monospace] text-xs uppercase tracking-wider text-slate-300 mb-1.5">
-                  Duration (e.g. 0:45)
-                </label>
-                <input
-                  type="text"
-                  value={videoDuration}
-                  onChange={(e) => setVideoDuration(e.target.value)}
-                  placeholder="e.g. 0:45 or 1:12"
-                  className="w-full bg-[#141420] border border-white/10 focus:border-[#c5a059] rounded-xl p-3 text-sm text-white placeholder-slate-500 outline-none transition-all font-mono"
-                />
-              </div>
+            {/* Category */}
+            <div>
+              <label className="block font-['Space_Grotesk',monospace] text-xs uppercase tracking-wider text-slate-300 mb-1.5">
+                Category
+              </label>
+              <select
+                value={videoCategory}
+                onChange={(e) => setVideoCategory(e.target.value)}
+                className="w-full bg-[#141420] border border-white/10 focus:border-[#c5a059] rounded-xl p-3 text-sm text-white outline-none cursor-pointer"
+              >
+                <option value="Process Timelapse">Process Timelapse</option>
+                <option value="Speed Drawing">Speed Drawing</option>
+                <option value="Studio Reel">Studio Reel</option>
+                <option value="Commission Reveal">Commission Reveal</option>
+                <option value="Micro-Texture Study">Micro-Texture Study</option>
+              </select>
             </div>
 
             {/* Video Description */}
@@ -216,20 +320,28 @@ export default function VideosManagerTab({
 
             {/* Video Source Selection (File or URL) */}
             <div className="bg-[#12121c] border border-white/10 rounded-xl p-5 space-y-4">
-              <label className="block font-['Space_Grotesk',monospace] text-xs uppercase tracking-wider text-[#c5a059]">
-                Video Source <span className="text-rose-400">*</span>
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="block font-['Space_Grotesk',monospace] text-xs uppercase tracking-wider text-[#c5a059]">
+                  Video Source {!editingId && <span className="text-rose-400">*</span>}
+                </label>
+                {editingId && (
+                  <span className="text-[10px] font-mono text-slate-400">
+                    Optional while editing — keep current video or replace below
+                  </span>
+                )}
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                 {/* Option A: Local File Upload */}
                 <MediaDropzone
                   accept="video/*"
                   maxSizeMB={100}
-                  title="Upload MP4 / WebM File"
-                  subtitle="MP4, WebM up to 100MB"
+                  title={editingId ? 'Replace with MP4 / WebM' : 'Upload MP4 / WebM File'}
+                  subtitle="Any duration • MP4, WebM up to 100MB"
                   selectedFile={selectedVideoFile}
                   showImagePreview={false}
                   onFileAccepted={handleVideoFileAccepted}
+                  onClear={handleClearVideoFile}
                   onValidationError={(msg) => {
                     setVideoErrorMsg(msg);
                     notify.error('Invalid Video', msg);
@@ -239,7 +351,7 @@ export default function VideosManagerTab({
                 {/* Option B: Direct URL */}
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-mono text-slate-400 block">
-                    OR Paste Video URL:
+                    {editingId ? 'OR Paste New Video URL:' : 'OR Paste Video URL:'}
                   </span>
                   <div className="relative">
                     <LinkIcon size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -248,7 +360,10 @@ export default function VideosManagerTab({
                       value={videoUrlInput}
                       onChange={(e) => {
                         setVideoUrlInput(e.target.value);
+                        if (videoLocalPreview) URL.revokeObjectURL(videoLocalPreview);
+                        setVideoLocalPreview('');
                         setSelectedVideoFile(null);
+                        setDetectedDuration('');
                       }}
                       placeholder="https://your-domain.com/video.mp4"
                       className="w-full bg-[#181826] border border-white/10 focus:border-[#c5a059] rounded-xl py-2.5 pl-10 pr-3 text-xs text-white placeholder-slate-500 outline-none"
@@ -279,14 +394,34 @@ export default function VideosManagerTab({
             </div>
 
             {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={videoPublishing}
-              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#e8c985] to-[#c5a059] hover:from-[#f5dca2] hover:to-[#e8c985] text-black font-semibold text-sm py-3.5 rounded-xl shadow-xl shadow-[#c5a059]/20 transition-all duration-300 cursor-pointer disabled:opacity-60"
-            >
-              <Film size={18} />
-              <span>{videoPublishing ? 'Uploading & Processing Video...' : 'Publish Video to Homepage'}</span>
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3">
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={handleCancelEdit}
+                  disabled={videoPublishing}
+                  className="sm:w-40 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-medium text-xs py-3.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  Cancel Edit
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={videoPublishing}
+                className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#e8c985] to-[#c5a059] hover:from-[#f5dca2] hover:to-[#e8c985] text-black font-semibold text-sm py-3.5 rounded-xl shadow-xl shadow-[#c5a059]/20 transition-all duration-300 cursor-pointer disabled:opacity-60"
+              >
+                <Film size={18} />
+                <span>
+                  {videoPublishing
+                    ? editingId
+                      ? 'Saving Video Changes...'
+                      : 'Uploading & Processing Video...'
+                    : editingId
+                    ? 'Save Video Changes'
+                    : 'Publish Video to Homepage'}
+                </span>
+              </button>
+            </div>
           </form>
         </div>
 
@@ -297,12 +432,17 @@ export default function VideosManagerTab({
           </span>
 
           <div className="relative aspect-[9/16] max-h-[460px] w-full rounded-2xl overflow-hidden bg-black border border-white/10 flex items-center justify-center mx-auto shadow-2xl">
-            {videoLocalPreview || videoUrlInput ? (
+            {activePreviewSrc ? (
               <video
-                key={videoLocalPreview || videoUrlInput}
-                src={videoLocalPreview || videoUrlInput}
+                key={activePreviewSrc}
+                src={activePreviewSrc}
                 controls
                 playsInline
+                preload="metadata"
+                onLoadedMetadata={(e) => {
+                  const formatted = formatVideoDuration(e.currentTarget.duration);
+                  if (formatted) setDetectedDuration(formatted);
+                }}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -316,6 +456,12 @@ export default function VideosManagerTab({
             <div className="absolute top-3 left-3 bg-black/80 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-mono text-[#c5a059] border border-white/10">
               {videoCategory}
             </div>
+
+            {detectedDuration && (
+              <div className="absolute top-3 right-3 bg-black/80 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-mono text-white border border-white/10">
+                {detectedDuration}
+              </div>
+            )}
           </div>
 
           <div>
@@ -337,7 +483,7 @@ export default function VideosManagerTab({
               Published Videos ({videos.length})
             </h3>
             <p className="text-xs text-slate-400 mt-1">
-              Manage and play all drawing process videos featured on your site.
+              Manage, edit, and preview all drawing process videos featured on your site.
             </p>
           </div>
         </div>
@@ -347,7 +493,11 @@ export default function VideosManagerTab({
             {videos.map((vid) => (
               <div
                 key={vid.id}
-                className="bg-[#12121c] border border-white/10 hover:border-[#c5a059]/40 rounded-2xl overflow-hidden p-3.5 sm:p-4 flex flex-col justify-between transition-all shadow-xl group"
+                className={`bg-[#12121c] border rounded-2xl overflow-hidden p-3.5 sm:p-4 flex flex-col justify-between transition-all shadow-xl group ${
+                  editingId === vid.id
+                    ? 'border-[#c5a059] ring-1 ring-[#c5a059]/40'
+                    : 'border-white/10 hover:border-[#c5a059]/40'
+                }`}
               >
                 <div className="space-y-3">
                   <div className="relative aspect-[9/16] max-h-72 mx-auto w-full rounded-xl overflow-hidden bg-black">
@@ -378,7 +528,7 @@ export default function VideosManagerTab({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/5 pt-3 mt-4">
+                <div className="flex items-center justify-between border-t border-white/5 pt-3 mt-4 gap-2 flex-wrap">
                   {vid.instagramReelUrl ? (
                     <a
                       href={vid.instagramReelUrl}
@@ -386,21 +536,51 @@ export default function VideosManagerTab({
                       rel="noopener noreferrer"
                       className="text-slate-400 hover:text-[#c5a059] text-xs font-mono flex items-center gap-1"
                     >
-                      <span>Instagram Reel</span>
-                      <ExternalLink size={12} />
+                      <span>IG Reel</span>
+                      <ExternalLink size={11} />
                     </a>
                   ) : (
-                    <span className="text-[11px] font-mono text-slate-500">Local Studio Video</span>
+                    <span className="text-[11px] font-mono text-slate-500">Studio Video</span>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => onDeleteVideo(vid.id, vid.title)}
-                    className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 p-1.5 rounded-lg border border-rose-500/20 transition-colors cursor-pointer"
-                    title="Delete this video"
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {editingId === vid.id ? (
+                      <button
+                        type="button"
+                        onClick={handleCancelEdit}
+                        className="flex items-center gap-1 text-rose-300 hover:text-white bg-rose-500/20 hover:bg-rose-500/40 text-[11px] font-mono px-2 py-1 rounded-lg border border-rose-500/40 transition-colors cursor-pointer"
+                        title="Cancel editing this video"
+                      >
+                        <X size={11} />
+                        <span>Cancel Edit</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleStartEdit(vid)}
+                        className="flex items-center gap-1 text-[#c5a059] hover:text-amber-200 bg-[#c5a059]/10 hover:bg-[#c5a059]/20 text-[11px] font-mono px-2 py-1 rounded-lg border border-[#c5a059]/30 transition-colors cursor-pointer"
+                        title="Edit this video"
+                      >
+                        <Pencil size={11} />
+                        <span>Edit</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onDeleteVideo(
+                          vid.id,
+                          vid.title,
+                          editingId === vid.id ? handleCancelEdit : undefined
+                        )
+                      }
+                      className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 p-1.5 rounded-lg border border-rose-500/20 transition-colors cursor-pointer"
+                      title="Delete this video"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

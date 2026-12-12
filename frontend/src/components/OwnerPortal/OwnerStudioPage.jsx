@@ -19,6 +19,7 @@ export default function OwnerStudioPage() {
     deleteArtwork,
     toggleSoldStatus,
     addVideo,
+    updateVideo,
     deleteVideo,
     refreshVideos,
     refreshArtworks,
@@ -163,7 +164,7 @@ export default function OwnerStudioPage() {
     });
   };
 
-  const handleRequestDeleteVideo = (id, title) => {
+  const handleRequestDeleteVideo = (id, title, onAfterConfirm) => {
     const vid = videos.find((v) => v.id === id) || { id, title };
     const thumbnail = vid.thumbnailUrl || (vid.posterUrl ? getFullImageUrl(vid.posterUrl) : null);
     setDeleteDialog({
@@ -177,7 +178,7 @@ export default function OwnerStudioPage() {
       isLoading: false,
       warningMessage:
         'This studio video will be permanently removed from your showcase and Cloudinary storage.',
-      onAfterConfirm: null
+      onAfterConfirm: onAfterConfirm || null
     });
   };
 
@@ -194,6 +195,7 @@ export default function OwnerStudioPage() {
         notify.success('Sketch Deleted', `"${itemName}" permanently removed.`);
       } else if (type === 'video') {
         await deleteVideo(id);
+        onAfterConfirm?.();
         notify.success('Video Deleted', `"${itemName}" permanently removed.`);
       } else if (type === 'inquiry') {
         if (/^[0-9a-fA-F]{24}$/.test(id)) {
@@ -256,6 +258,7 @@ export default function OwnerStudioPage() {
           <VideosManagerTab
             videos={videos}
             addVideo={addVideo}
+            updateVideo={updateVideo}
             onDeleteVideo={handleRequestDeleteVideo}
           />
         )}

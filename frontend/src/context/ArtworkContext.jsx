@@ -365,22 +365,39 @@ export function ArtworkProvider({ children }) {
     return await updateArtwork(id, { isSold: !currentSoldStatus });
   };
 
+  const buildVideoFormData = (fields, videoFile = null) => {
+    const formData = new FormData();
+    if (fields.title !== undefined) formData.append('title', fields.title || 'Studio Timelapse');
+    if (fields.category !== undefined) formData.append('category', fields.category);
+    if (fields.duration !== undefined) formData.append('duration', fields.duration);
+    if (fields.description !== undefined) formData.append('description', fields.description);
+    if (fields.instagramReelUrl !== undefined) {
+      formData.append('instagramReelUrl', fields.instagramReelUrl);
+    }
+
+    if (videoFile instanceof File || videoFile instanceof Blob) {
+      formData.append('video', videoFile);
+    } else if (fields.videoUrl) {
+      formData.append('videoUrl', fields.videoUrl);
+    }
+    return formData;
+  };
+
   // Add new studio timelapse / reel video
   const addVideo = async (newVid, videoFile = null) => {
     let backendError = '';
     try {
-      const formData = new FormData();
-      formData.append('title', newVid.title || 'Studio Timelapse');
-      if (newVid.category) formData.append('category', newVid.category);
-      if (newVid.duration) formData.append('duration', newVid.duration);
-      if (newVid.description) formData.append('description', newVid.description);
-      if (newVid.instagramReelUrl) formData.append('instagramReelUrl', newVid.instagramReelUrl);
-
-      if (videoFile instanceof File || videoFile instanceof Blob) {
-        formData.append('video', videoFile);
-      } else if (newVid.videoUrl) {
-        formData.append('videoUrl', newVid.videoUrl);
-      }
+      const formData = buildVideoFormData(
+        {
+          title: newVid.title || 'Studio Timelapse',
+          category: newVid.category,
+          duration: newVid.duration,
+          description: newVid.description,
+          instagramReelUrl: newVid.instagramReelUrl,
+          videoUrl: newVid.videoUrl
+        },
+        videoFile
+      );
 
       const created = await videoApi.create(formData);
       if (created) {
@@ -388,7 +405,11 @@ export function ArtworkProvider({ children }) {
           ...formatVideoItem(created),
           _cloudSaved: true
         };
-        setVideos((prev) => [formatted, ...prev]);
+        setVideos((prev) => {
+          const updated = [formatted, ...prev];
+          safeSetStorage(VIDEO_STORAGE_KEY, JSON.stringify(updated));
+          return updated;
+        });
         return formatted;
       }
     } catch (e) {
@@ -408,6 +429,45 @@ export function ArtworkProvider({ children }) {
       return updated;
     });
     return vidEntry;
+  };
+
+  // Update existing studio timelapse / reel video
+  const updateVideo = async (id, updatedFields, newVideoFile = null) => {
+    let backendError = '';
+    try {
+      const isMongoId = /^[0-9a-fA-F]{24}$/.test(id);
+      if (isMongoId) {
+        const formData = buildVideoFormData(updatedFields, newVideoFile);
+        const updated = await videoApi.update(id, formData);
+        if (updated) {
+          const formatted = {
+            ...formatVideoItem(updated),
+            _cloudSaved: true
+          };
+          setVideos((prev) => {
+            const next = prev.map((v) => (v.id === id ? formatted : v));
+            safeSetStorage(VIDEO_STORAGE_KEY, JSON.stringify(next));
+            return next;
+          });
+          return formatted;
+        }
+      }
+    } catch (e) {
+      backendError = e.response?.data?.message || e.message || 'Backend error';
+      console.warn('Backend video update failed, updating locally:', backendError);
+    }
+
+    let localUpdated = null;
+    setVideos((prev) => {
+      const next = prev.map((v) => {
+        if (v.id !== id) return v;
+        localUpdated = { ...v, ...updatedFields, _cloudSaved: false, _error: backendError };
+        return localUpdated;
+      });
+      safeSetStorage(VIDEO_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+    return localUpdated || { id, ...updatedFields, _cloudSaved: false, _error: backendError };
   };
 
   // Delete studio video
@@ -441,6 +501,7 @@ export function ArtworkProvider({ children }) {
         videosLoading,
         refreshVideos,
         addVideo,
+        updateVideo,
         deleteVideo,
         isOwner,
         currentView,

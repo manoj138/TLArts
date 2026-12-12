@@ -96,7 +96,21 @@ const updateVideo = async (req, res) => {
             return handle404(res, "Video not found.");
         }
 
-        const updateData = { ...req.body };
+        const updateData = {};
+        const stringFields = ["title", "category", "description", "instagramReelUrl", "duration", "thumbnailUrl"];
+        for (const field of stringFields) {
+            if (typeof req.body[field] === "string") {
+                updateData[field] = req.body[field].trim();
+            }
+        }
+
+        if (typeof updateData.title === "string" && !updateData.title) {
+            return handle422(res, { title: "Video title is required." });
+        }
+
+        if (typeof req.body.videoUrl === "string" && req.body.videoUrl.trim()) {
+            updateData.videoUrl = req.body.videoUrl.trim();
+        }
 
         if (req.file) {
             if (video.cloudinaryPublicId) {

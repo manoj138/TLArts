@@ -14,12 +14,16 @@ import {
 import InstagramIcon from '../common/InstagramIcon';
 import EmptyStateCard from '../common/EmptyStateCard';
 import { useArtworks } from '../../context/artworkStore';
+import { formatVideoDuration } from '../../utils/videoDuration';
 
 // Individual Video Card Component with Hover/Click Play & Sound Toggle
 function VideoCard({ video, onOpenLightbox }) {
   const videoRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [detectedDuration, setDetectedDuration] = useState('');
+
+  const displayDuration = video.duration || detectedDuration;
 
   const togglePlay = (e) => {
     e.stopPropagation();
@@ -58,6 +62,12 @@ function VideoCard({ video, onOpenLightbox }) {
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 contrast-105"
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
+            onLoadedMetadata={(e) => {
+              if (!video.duration) {
+                const formatted = formatVideoDuration(e.currentTarget.duration);
+                if (formatted) setDetectedDuration(formatted);
+              }
+            }}
           />
 
           {/* Gradient Shadow Overlay */}
@@ -69,9 +79,9 @@ function VideoCard({ video, onOpenLightbox }) {
           </div>
 
           {/* Duration Pill */}
-          {video.duration && (
+          {displayDuration && (
             <div className="absolute top-2.5 right-2.5 bg-black/80 border border-white/10 text-white font-mono text-[9px] px-1.5 py-0.5 rounded pointer-events-none">
-              {video.duration}
+              {displayDuration}
             </div>
           )}
 
