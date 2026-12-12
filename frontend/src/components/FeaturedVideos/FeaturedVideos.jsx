@@ -12,6 +12,7 @@ import {
   ChevronDown
 } from 'lucide-react'; 
 import InstagramIcon from '../common/InstagramIcon';
+import InstagramCircleLink from '../common/InstagramCircleLink';
 import EmptyStateCard from '../common/EmptyStateCard';
 import { useArtworks } from '../../context/artworkStore';
 import { formatVideoDuration } from '../../utils/videoDuration';
@@ -148,19 +149,12 @@ function VideoCard({ video, onOpenLightbox }) {
             <Maximize2 size={10} />
           </button>
 
-          {video.instagramReelUrl && (
-            <a
-              href={video.instagramReelUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-slate-400 hover:text-[#c5a059] bg-white/5 hover:bg-[#c5a059]/15 border border-white/10 hover:border-[#c5a059] p-1 rounded-full transition-all"
-              onClick={(e) => e.stopPropagation()}
-              title="Watch on Instagram"
-              aria-label="Watch on Instagram"
-            >
-              <InstagramIcon size={12} />
-            </a>
-          )}
+          <InstagramCircleLink
+            href={video.instagramReelUrl}
+            title="Watch on Instagram"
+            ariaLabel="Watch on Instagram"
+            iconSize={15}
+          />
         </div>
       </div>
     </div>

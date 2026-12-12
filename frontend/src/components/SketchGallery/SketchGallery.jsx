@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Search, Filter, Eye, X, MessageCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import InstagramIcon from '../common/InstagramIcon';
+import InstagramCircleLink from '../common/InstagramCircleLink';
 import SectionHeader from '../common/SectionHeader';
 import EmptyStateCard from '../common/EmptyStateCard';
 import { ARTWORK_CATEGORIES } from '../../data/artworks';
@@ -254,17 +255,12 @@ export default function SketchGallery({ onSelectArtwork }) {
                       </span>
                     )}
 
-                    <a
+                    <InstagramCircleLink
                       href={art.instagramPostUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-slate-400 hover:text-[#c5a059] bg-white/5 hover:bg-[#c5a059]/10 border border-white/10 hover:border-[#c5a059]/40 p-1.5 sm:p-2 rounded-lg transition-colors shrink-0"
-                      onClick={(e) => e.stopPropagation()}
                       title="Open on Instagram"
-                      aria-label="Open on Instagram"
-                    >
-                      <InstagramIcon size={14} />
-                    </a>
+                      ariaLabel="Open on Instagram"
+                      iconSize={15}
+                    />
                   </div>
                 </div>
               </div>
